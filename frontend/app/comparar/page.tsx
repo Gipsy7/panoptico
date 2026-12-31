@@ -229,6 +229,7 @@ function Resultado({
       return {
         id: c.id,
         rotulo: c.nome,
+        explicacao: c.definicao,
         celulas: pessoas.map((p, i): CelulaTabela => ({
           texto: textoDe(dados.numeros[i], c.id),
           barra: { valor: valores[i], escala, media: medias[i] },

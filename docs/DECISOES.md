@@ -34,6 +34,7 @@
 - [2026-11-18: PerplexityBot bloqueado; rotação dos logs da VPS](#2026-11-18-perplexitybot-bloqueado-rotação-dos-logs-da-vps)
 - [2026-11-19: desafio para a China e Baiduspider bloqueado](#2026-11-19-desafio-para-a-china-e-baiduspider-bloqueado)
 - [2026-11-19: defesa contra varreduras: Brasil primeiro, vigia e alertas sem enxurrada](#2026-11-19-defesa-contra-varreduras-brasil-primeiro-vigia-e-alertas-sem-enxurrada)
+- [2026-12-31: críticas da avaliação do OBVC, bloco 1 (legibilidade e explicações)](#2026-12-31-críticas-da-avaliação-do-obvc-bloco-1-legibilidade-e-explicações)
 - [2026-11-07: quanto custa o mandato (Frente 6)](#2026-11-07-quanto-custa-o-mandato-frente-6)
 - [2026-11-07: custo da câmara por morador e a média do estado (Frente 6)](#2026-11-07-custo-da-câmara-por-morador-e-a-média-do-estado-frente-6)
 - [2026-10-29: medidas provisórias e vetos do Presidente](#2026-10-29-medidas-provisórias-e-vetos-do-presidente)
@@ -2269,3 +2270,15 @@ Item AR-01 da auditoria, pedido pelo dono. **Problema:** `frontend/lib/api.ts` t
   3. **Alertas:** um e-mail por queda (no máximo um por hora por serviço) e o de volta só com 10 minutos estável. Em 18/11 a VPS oscilando gerou 37 e-mails.
 - **Limite do plano Free:** `cf.bot_management.verified_bot` não vale em regra personalizada; usa-se `cf.client.bot`. São no máximo 4 das 5 regras.
 - **Falta (camada 3 da proposta, pelo release):** cache das respostas da API no site e resposta rápida de "ocupado" quando o pool encher, para a VPS aguentar o que passar pelo firewall.
+
+## 2026-12-31: críticas da avaliação do OBVC, bloco 1 (legibilidade e explicações)
+
+O Panóptico ficou em 2º lugar na categoria ampla do OBVC 2026 (81,45 de 100). Os avaliadores apontaram mouse sem a mãozinha em vários lugares, o rótulo confuso "Votou nas votações", métricas sem explicação na comparação ("Votou como o Governo orientou: o que significa?") e texto pequeno e cinza difícil de ler no tema escuro. Primeiro bloco de correções, sem desenho novo:
+
+- **Mãozinha em tudo o que se toca**: o Tailwind v4 tira o `cursor: pointer` dos botões. Uma regra na camada base do `globals.css` devolve a mãozinha a botões, `summary`, `select`, `label[for]`, abas e caixas de marcar; o que está desligado mostra `not-allowed`.
+- **Texto miúdo a 13 px**: `--text-xs` passou de 12 para 13 px no tema (86 dos 110 usos são cinza). Ainda há 15 tamanhos fixos menores (11 a 13 px) em selos e gráficos, a revisar um a um.
+- **Cinza do tema escuro mais claro**: `--muted-foreground` foi de `#a39d92` para `#b3ada1` (de 6,4:1 para 7,8:1 sobre o fundo e de 5,5:1 para 6,7:1 sobre `--muted`). O tema claro já passava.
+- **"i" ao lado da métrica**: `<ExplicacaoI>` abre a definição logo abaixo do rótulo, com toque, clique ou teclado (nada de dica que só aparece ao passar o mouse, que não existe no celular). A comparação usa a `definicao` que a API já mandava e o site não mostrava. Para termo do dicionário continua valendo o `<TermoOficial>`; na seção de votos, "orientou" agora abre o termo "Orientação de voto".
+- **Rótulo**: "Votou nas votações" virou "Presença em votações", o mesmo nome que a API usa no critério.
+
+Ficam para os próximos blocos: a primeira tela dizer para que serve o site e como ele se compara aos portais oficiais (3 protótipos antes), menos texto por tela (o plano "simplificar sem perder") e medir a demora da página de representantes.

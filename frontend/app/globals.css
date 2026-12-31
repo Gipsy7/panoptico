@@ -15,6 +15,10 @@
 }
 
 @theme inline {
+  /* Texto miúdo a 13 px (o padrão do Tailwind é 12): quase todo ele é cinza, e a 12 px fica difícil
+     de ler no celular, sobretudo no tema escuro (avaliação do OBVC, dez. 2026). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-calor-1: var(--calor-1);
@@ -188,7 +192,7 @@
     --secondary: #2b2823;
     --secondary-foreground: #ece7dc;
     --muted: #2a2723;
-    --muted-foreground: #a39d92;
+    --muted-foreground: #b3ada1;
     --accent: #322e28;
     --accent-foreground: #ece7dc;
     --destructive: #e39a86;
@@ -256,7 +260,7 @@
   --secondary: #2b2823;
   --secondary-foreground: #ece7dc;
   --muted: #2a2723;
-  --muted-foreground: #a39d92;
+  --muted-foreground: #b3ada1;
   --accent: #322e28;
   --accent-foreground: #ece7dc;
   --destructive: #e39a86;
@@ -321,6 +325,23 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* O Tailwind v4 tira a mãozinha dos botões. Tudo o que se toca a recebe aqui; o que está
+     desligado volta à seta comum. */
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
   html {
     @apply font-sans;
@@ -871,6 +892,28 @@ html[data-argos-pagina] .argos-botao {
 .termo-oficial:focus-visible {
   outline: 2px solid var(--bronze-texto);
   outline-offset: 2px;
+}
+.explicacao-i {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-left: 0.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--bronze);
+  background: none;
+  color: var(--bronze-texto);
+  font: italic 700 0.7rem/1 var(--font-heading, serif);
+  vertical-align: 0.1em;
+}
+.explicacao-i::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
+.explicacao-i[aria-expanded="true"] {
+  background: var(--realce-forte);
 }
 .termo-oficial-icone {
   display: inline-grid;

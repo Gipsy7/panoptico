@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ComparadorQuadro } from "@/components/comparador-quadro";
+import { ExplicacaoI } from "@/components/explicacao-i";
 
 export type ColunaPessoa = {
   id: string | number;
@@ -23,7 +24,14 @@ export type CelulaTabela = {
   media?: string;
 };
 
-export type LinhaTabela = { id: string; rotulo: string; detalhe?: string; celulas: CelulaTabela[] };
+export type LinhaTabela = {
+  id: string;
+  rotulo: string;
+  detalhe?: string;
+  /** O que o número conta; aparece ao tocar no "i" ao lado do rótulo. */
+  explicacao?: string;
+  celulas: CelulaTabela[];
+};
 
 export type GrupoTabela = { id: string; titulo: string; linhas: LinhaTabela[]; nota?: ReactNode };
 
@@ -133,7 +141,9 @@ export function ComparadorTabela({
                     scope="row"
                     className="sticky left-0 z-10 border-b border-r border-border bg-background py-2 pl-4 pr-2 text-left align-top font-normal md:pl-0"
                   >
-                    <span className="block [overflow-wrap:normal] text-sm leading-tight">{l.rotulo}</span>
+                    <span className="block [overflow-wrap:normal] text-sm leading-tight">
+                      {l.explicacao ? <ExplicacaoI rotulo={l.rotulo} explicacao={l.explicacao} /> : l.rotulo}
+                    </span>
                     {l.detalhe && (
                       <span className="mt-1 block text-sm leading-tight text-muted-foreground">{l.detalhe}</span>
                     )}

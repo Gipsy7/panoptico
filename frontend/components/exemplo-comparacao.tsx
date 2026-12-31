@@ -25,7 +25,7 @@ export function ExemploCard({
 
   const linhas: { rotulo: string; a: string; b: string }[] = [
     { rotulo: `Gastos do gabinete em ${ano}`, a: formatarGastos(na.gastos, true), b: formatarGastos(nb.gastos, true) },
-    { rotulo: "Votou nas votações", a: presenca(na), b: presenca(nb) },
+    { rotulo: "Presença em votações", a: presenca(na), b: presenca(nb) },
     { rotulo: "Projetos como autor", a: String(na.projetos), b: String(nb.projetos) },
   ];
 

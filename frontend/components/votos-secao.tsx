@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { CampoSelect, PilulasAtivas } from "@/components/ui/campos-filtro";
 import { PainelFiltros } from "@/components/ui/painel-filtros";
@@ -59,7 +60,11 @@ export function VotosSecao({
       <dl className="grid grid-cols-2 gap-3">
         {dados.governo && (
           <Bloco
-            rotulo="Votou como o Governo orientou"
+            rotulo={
+              <>
+                Votou como o Governo <TermoOficial id="orientacao">orientou</TermoOficial>
+              </>
+            }
             placar={dados.governo}
             media={dados.media_governo}
             casa={casa}
@@ -213,7 +218,7 @@ function Bloco({
   casa,
   recorte,
 }: {
-  rotulo: string;
+  rotulo: ReactNode;
   placar: Placar;
   media: number | null;
   casa: Casa;
