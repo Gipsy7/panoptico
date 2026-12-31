@@ -79,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <div className="contents">
           {SALTOS.map((l) => (
-            // eslint-disable-next-line jsx-a11y/no-access-key -- atalhos 1, 2 e 3 pedidos pelo eMAG
+            // eslint-disable-next-line jsx-a11y/no-access-key, @next/next/no-html-link-for-pages -- atalhos 1, 2 e 3 pedidos pelo eMAG; link de salto é <a> simples
             <a key={l.tecla} href={l.href} accessKey={l.tecla} className={SALTO}>
               {l.rotulo}
             </a>

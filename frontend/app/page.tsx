@@ -299,7 +299,7 @@ function OQueVoceEncontra() {
         </div>
       </div>
       <ul className="lista-fios flex flex-col">
-        {RECURSOS.map((r, i) => (
+        {RECURSOS.map((r) => (
           <li key={r.titulo} className="revelar-item">
             <Link
               href={r.href}
