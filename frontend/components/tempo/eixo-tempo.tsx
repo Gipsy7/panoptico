@@ -314,7 +314,7 @@ export function LinhaSerie({
         {foco != null && !noFoco && foco >= d.de && foco <= d.ate && (
           <span
             aria-hidden
-            className="absolute top-1/2 -translate-x-1/2 text-[0.65rem] whitespace-nowrap text-muted-foreground"
+            className="absolute top-1/2 -translate-x-1/2 text-[0.75rem] whitespace-nowrap text-muted-foreground"
             style={{ left: `${pos(d, foco)}%` }}
           >
             sem dado
@@ -346,7 +346,7 @@ export function LinhaSerie({
         </div>
       );
   const escala = (
-    <p className="text-[0.7rem] text-muted-foreground tabular-nums" aria-hidden>
+    <p className="text-xs text-muted-foreground tabular-nums" aria-hidden>
       Escala: de {formatarValor(s, doZero ? 0 : mn)} a {formatarValor(s, mx)}
     </p>
   );

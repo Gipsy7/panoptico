@@ -1,4 +1,5 @@
 import { FonteRodape } from "@/components/fonte-rodape";
+import { TermoOficial } from "@/components/termo-oficial";
 import type { FornecedoresPncp } from "@/lib/api";
 import { formatarData, formatarReais } from "@/lib/formato";
 import { LinkExterno } from "@/components/link-externo";
@@ -69,7 +70,7 @@ export function FornecedoresPncpSecao({ dados, cidade }: { dados: FornecedoresPn
           Maiores contratos de {cidade} em {dados.ano}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Empresas com mais valor em contratos publicados no PNCP por órgãos da cidade
+          Empresas com mais valor em contratos publicados no <TermoOficial id="pncp">PNCP</TermoOficial> por órgãos da cidade
         </p>
       </div>
       <ol className="lista-fios flex flex-col">

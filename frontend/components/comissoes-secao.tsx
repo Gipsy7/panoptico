@@ -29,8 +29,15 @@ export function ComissoesSecao({ dados, parlamentarId }: { dados: VotosComissoes
       </p>
       <ul className="flex flex-wrap gap-1.5">
         {dados.comissoes.map((c) => (
-          <li key={c.sigla} className="pilula" title={c.nome ?? c.sigla}>
-            {c.sigla} · {c.votacoes}
+          <li key={c.sigla} className="rounded-[2px] bg-muted px-2 py-1 text-[0.8125rem] leading-snug font-medium">
+            {c.nome && c.nome !== c.sigla ? (
+              <>
+                {c.nome} <span className="text-muted-foreground">({c.sigla})</span>
+              </>
+            ) : (
+              c.sigla
+            )}{" "}
+            · {c.votacoes}
           </li>
         ))}
       </ul>

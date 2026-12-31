@@ -1,4 +1,5 @@
 import { FonteRodape } from "@/components/fonte-rodape";
+import { TermoOficial } from "@/components/termo-oficial";
 import type { CandidaturaTse } from "@/lib/api";
 import { formatarReais } from "@/lib/formato";
 import { LinkExterno } from "@/components/link-externo";
@@ -112,8 +113,9 @@ export function CandidaturaSecao({
           </dl>
           <Partes titulo="De onde veio o dinheiro" itens={campanha.receitas_por_origem} total={campanha.receitas_total} />
           <p className="text-sm text-muted-foreground">
-            &quot;Fundo eleitoral&quot; e &quot;fundo partidário&quot; são dinheiro público repassado pelos
-            partidos. {campanha.numero_doadores > 0 &&
+            <TermoOficial id="fundo-eleitoral">Fundo eleitoral</TermoOficial> e{" "}
+            <TermoOficial id="fundo-partidario">fundo partidário</TermoOficial> são dinheiro público repassado
+            pelos partidos. {campanha.numero_doadores > 0 &&
               `${campanha.numero_doadores} ${campanha.numero_doadores === 1 ? "pessoa doou" : "pessoas doaram"}; não mostramos o nome de doadores, que são cidadãos comuns.`}
           </p>
           <Partes titulo="Com o que gastou" itens={campanha.despesas_por_tipo} total={campanha.despesas_total} />

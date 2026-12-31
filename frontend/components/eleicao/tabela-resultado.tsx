@@ -157,7 +157,7 @@ export function TabelaResultado({
                     {" · "}
                     {sit.texto}
                     {sit.oficial ? (
-                      <span className="text-[0.7rem]"> ({sit.oficial})</span>
+                      <span className="text-xs"> ({sit.oficial})</span>
                     ) : null}
                   </span>
                 </th>

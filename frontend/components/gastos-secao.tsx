@@ -82,12 +82,12 @@ export function GastosSecao({
                 <li
                   key={c.categoria}
                   className="group flex flex-col gap-1"
-                  title={`${c.categoria}: ${formatarReais(c.total)} (${parte}% do total)`}
                 >
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="line-clamp-2">{c.categoria}</span>
                     <span className="shrink-0 font-medium tabular-nums">
                       {formatarReais(c.total, true)}
+                      <span className="font-normal text-muted-foreground"> · {parte}%</span>
                     </span>
                   </div>
                   <div className="h-2 w-full rounded-[1px] bg-muted" aria-hidden>

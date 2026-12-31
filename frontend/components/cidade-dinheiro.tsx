@@ -921,7 +921,7 @@ async function Cidade({ ibge }: { ibge: string }) {
               estão carregados; os dos demais estados ainda não.
             </li>
             <li>
-              Prefeituras que não publicam contratos no PNCP não aparecem na
+              Prefeituras que não publicam contratos no <TermoOficial id="pncp">PNCP</TermoOficial> não aparecem na
               lista de contratos.
             </li>
             <li>

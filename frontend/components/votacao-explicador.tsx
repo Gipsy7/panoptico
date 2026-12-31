@@ -160,7 +160,7 @@ async function Votacao({ casa, id, ufInicial }: { casa: string; id: string; ufIn
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <p className="sobretitulo">
-            Votação no Plenário {CASA_DA[d.casa]} · {formatarData(d.data)}
+            Votação no <TermoOficial id="plenario">Plenário</TermoOficial> {CASA_DA[d.casa]} · {formatarData(d.data)}
           </p>
           <h1 className="titulo-pagina">{d.proposicao ?? `Votação de ${formatarData(d.data)}`}</h1>
           {d.proposicao_ementa && <p className="text-lg leading-snug">{d.proposicao_ementa}</p>}
@@ -405,7 +405,9 @@ function Partidos({ d, rodape }: { d: VotacaoDetalhe; rodape: React.ReactNode })
 
       {d.liderancas.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className="text-base font-semibold">Orientação das lideranças</h4>
+          <h4 className="text-base font-semibold">
+            <TermoOficial id="orientacao">Orientação</TermoOficial> das lideranças
+          </h4>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {d.liderancas.map((l) => (
               <div key={l.bancada} className="figura flex flex-col gap-0.5">
@@ -464,7 +466,10 @@ function Partidos({ d, rodape }: { d: VotacaoDetalhe; rodape: React.ReactNode })
 
       {d.outras_bancadas.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className="text-base font-semibold">Blocos, federações e outras bancadas</h4>
+          <h4 className="text-base font-semibold">
+            Blocos, <TermoOficial id="federacao">federações</TermoOficial> e outras{" "}
+            <TermoOficial id="bancada">bancadas</TermoOficial>
+          </h4>
           <p className="text-sm text-muted-foreground">
             Com o nome como a {CASA_CURTA[d.casa]} publica. A composição vem da lista de blocos da própria Câmara, quando o
             nome publicado casa com um só bloco dela; a lista oficial é a atual, sem datas.

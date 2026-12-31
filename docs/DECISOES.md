@@ -35,6 +35,7 @@
 - [2026-11-19: desafio para a China e Baiduspider bloqueado](#2026-11-19-desafio-para-a-china-e-baiduspider-bloqueado)
 - [2026-11-19: defesa contra varreduras: Brasil primeiro, vigia e alertas sem enxurrada](#2026-11-19-defesa-contra-varreduras-brasil-primeiro-vigia-e-alertas-sem-enxurrada)
 - [2026-12-31: críticas da avaliação do OBVC, bloco 1 (legibilidade e explicações)](#2026-12-31-críticas-da-avaliação-do-obvc-bloco-1-legibilidade-e-explicações)
+- [2026-12-31: auditoria de interface e pacotes atualizados](#2026-12-31-auditoria-de-interface-e-pacotes-atualizados)
 - [2026-11-07: quanto custa o mandato (Frente 6)](#2026-11-07-quanto-custa-o-mandato-frente-6)
 - [2026-11-07: custo da câmara por morador e a média do estado (Frente 6)](#2026-11-07-custo-da-câmara-por-morador-e-a-média-do-estado-frente-6)
 - [2026-10-29: medidas provisórias e vetos do Presidente](#2026-10-29-medidas-provisórias-e-vetos-do-presidente)
@@ -2282,3 +2283,13 @@ O Panóptico ficou em 2º lugar na categoria ampla do OBVC 2026 (81,45 de 100). 
 - **Rótulo**: "Votou nas votações" virou "Presença em votações", o mesmo nome que a API usa no critério.
 
 Ficam para os próximos blocos: a primeira tela dizer para que serve o site e como ele se compara aos portais oficiais (3 protótipos antes), menos texto por tela (o plano "simplificar sem perder") e medir a demora da página de representantes.
+
+## 2026-12-31: auditoria de interface e pacotes atualizados
+
+Os apontamentos do OBVC eram exemplos. Para achar todos os casos do mesmo tipo, a auditoria mede as páginas montadas (`frontend/scripts/auditoria-texto.mjs`: palavras, primeira tela, seções, texto abaixo de 13 px e termos técnicos sem explicação) e faz buscas no código (dica só no mouse, tamanho fixo pequeno, clique em elemento que não é botão). O mapa, com a medição e o encaminhamento de cada tipo, está em `docs/AUDITORIA_INTERFACE.md`.
+
+- **Termo técnico sem explicação**: explicamos o termo na primeira vez que aparece em cada página ou seção, com o dicionário que já existe. Não marcamos cada repetição nem cada linha de tabela. Em título que é texto do dia a dia, trocamos a palavra ("Bancada da Assembleia" virou "Deputados estaduais por partido"). O PNCP entrou no dicionário.
+- **Dica só no mouse** (`title`): o que só aparecia ali passa a ficar à vista (nome da comissão, percentual do gasto).
+- **Muito texto por tela, informação repetida e primeira tela da home**: ficam para o redesenho com 3 protótipos, perfil e home primeiro. É mudança de hierarquia, não de palavra.
+
+Pacotes: dentro da mesma versão principal, tudo atualizado: Next 16.5.3 (a 16.4.3 tinha vulnerabilidade), React 19.3.1, dependências do Python e, no Worker, wrangler 4.177 e vitest 4. O `npm audit` ficou sem nenhum alerta. No Worker, o `ws` vulnerável vem do miniflare, e o conserto que o npm sugere rebaixaria o wrangler para a versão 3; por isso usamos `overrides`. Os `@types/node` passaram a acompanhar o Node 24 do Docker e do CI. Ficaram para avaliar à parte, por serem troca de versão principal: ESLint 10, TypeScript 7 e o pacote `cn` 0.5. O Starlette avisa que o `TestClient` com `httpx` está obsoleto (pede `httpx2`); é só aviso por enquanto.

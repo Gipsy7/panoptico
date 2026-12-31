@@ -22,7 +22,6 @@ export function TemasSecao({ dados, casa }: { dados: Temas; casa: Casa }) {
           <li
             key={t.tema}
             className="group flex flex-col gap-1"
-            title={`${t.tema}: ${t.primeiro_autor} como autor principal, ${t.coautor} como coautor`}
           >
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span>{t.tema}</span>

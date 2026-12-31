@@ -345,7 +345,7 @@ function Votacoes({ d }: { d: ProjetoFederal }) {
   return (
     <section aria-labelledby="votacoes-titulo" className="flex flex-col gap-4">
       <h3 id="votacoes-titulo" className="text-2xl">
-        Votações no Plenário
+        Votações no <TermoOficial id="plenario">Plenário</TermoOficial>
       </h3>
       {b.itens.length === 0 ? (
         <p className="nota text-sm">{b.aviso ?? AVISO_SEM_VOTACAO}</p>

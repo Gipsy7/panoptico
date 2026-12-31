@@ -418,7 +418,7 @@ Nunca saem CPF, título, data de nascimento, pessoa sem vínculo publicável, su
 
 **Combinados:** fonte oficial com link e data · sem juízo de valor · linguagem do dia a dia · bruto separado do tratado (`--de-raw`) · decisão de metodologia vai para [docs/DECISOES.md](docs/DECISOES.md) · testes com amostras reais · tudo em português.
 
-Leitura útil: [docs/DESIGN.md](docs/DESIGN.md) (padrões visuais), [docs/USABILIDADE.md](docs/USABILIDADE.md) (roteiro de teste com pessoas), [CLAUDE.md](CLAUDE.md) (regras e comandos para agentes de código).
+Leitura útil: [docs/DESIGN.md](docs/DESIGN.md) (padrões visuais), [docs/USABILIDADE.md](docs/USABILIDADE.md) (roteiro de teste com pessoas), [docs/AUDITORIA_INTERFACE.md](docs/AUDITORIA_INTERFACE.md) (mapa de falhas de interface e como medir de novo, com `node scripts/auditoria-texto.mjs`), [CLAUDE.md](CLAUDE.md) (regras e comandos para agentes de código).
 
 ## 🗺 Próximos passos
 

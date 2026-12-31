@@ -946,7 +946,20 @@ export const TERMOS: Termo[] = [
       rotulo: "Lei nº 14.133/2021 (Lei de Licitações), arts. 11 e 174",
       url: L14133_URL,
     },
-    sinonimos: ["licitacao", "licitacoes", "pregao", "pncp"],
+    sinonimos: ["licitacao", "licitacoes", "pregao"],
+  },
+  {
+    id: "pncp",
+    termo: "Portal das compras públicas",
+    oficial: "Portal Nacional de Contratações Públicas (PNCP)",
+    resumo: "Site oficial onde os governos publicam licitações e contratos.",
+    explicacao:
+      "Site oficial, criado pela Lei de Licitações de 2021, em que União, estados e municípios devem publicar editais, contratos e atas das compras públicas. Cidades com até 20 mil habitantes tiveram um prazo de transição maior, por isso algumas prefeituras ainda não publicam tudo lá.",
+    fonte: {
+      rotulo: "Lei nº 14.133/2021 (Lei de Licitações), arts. 174 e 176",
+      url: L14133_URL,
+    },
+    sinonimos: ["pncp", "portal nacional de contratacoes publicas", "portal de compras"],
   },
   {
     id: "dispensa-licitacao",

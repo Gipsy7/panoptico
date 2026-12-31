@@ -74,7 +74,7 @@ function Foto({
         className="shrink-0 rounded-[2px] bg-muted object-cover"
         style={{ width: tamanho, height: Math.round((tamanho * 4) / 3) }}
       />
-      {legenda && <span className="text-[0.7rem] leading-none text-muted-foreground">{legenda}</span>}
+      {legenda && <span className="text-xs leading-none text-muted-foreground">{legenda}</span>}
     </span>
   );
 }

@@ -25,7 +25,7 @@ export async function BancadaDoPredio({
     const b = r.dados;
     return (
       <Bancada
-        titulo="Bancada da câmara da cidade"
+        titulo="Vereadores por partido"
         itens={b.itens}
         total={b.total}
         fonte={b.fonte_nome}
@@ -39,7 +39,7 @@ export async function BancadaDoPredio({
   const b = predio === "senado" ? r.dados.senado_uf : predio === "camara" ? r.dados.camara_uf : r.dados.assembleia;
   const titulo =
     predio === "assembleia"
-      ? "Bancada da Assembleia"
+      ? "Deputados estaduais por partido"
       : predio === "senado"
         ? `Senadores de ${nomeEstado} por partido`
         : `Deputados federais de ${nomeEstado} por partido`;

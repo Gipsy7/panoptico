@@ -121,7 +121,7 @@ export function FotoOuIniciais({
         className="shrink-0 rounded-[2px] bg-muted object-cover"
         style={{ width: tamanho, height: Math.round((tamanho * 4) / 3) }}
       />
-      {ano && <span className="text-[0.7rem] leading-none text-muted-foreground">{ano}</span>}
+      {ano && <span className="text-xs leading-none text-muted-foreground">{ano}</span>}
     </span>
   );
 }
