@@ -292,6 +292,25 @@ def limpar_categoria(texto: str | None) -> str:
     return t[0].upper() + t[1:].lower() if t.isupper() else t
 
 
+# Conferência da carga de despesas: abaixo disto o ano é pequeno demais para comparar.
+MINIMO_PARA_CONFERIR = 1000
+QUEDA_MAXIMA = 0.1
+
+
+def _conferir_despesas(session: Session, casa: str, ano: int, linhas: list[dict[str, Any]]) -> None:
+    """Recusa arquivo oficial com defeito, e o que está no site continua valendo: soma do ano
+    negativa (sinal trocado) ou linhas a menos que a carga anterior (arquivo sem uma categoria).
+    PANOPTICO_FORCAR=1 aceita a queda de linhas, depois de conferir com a fonte."""
+    if len(linhas) >= MINIMO_PARA_CONFERIR and sum(x["valor"] for x in linhas) <= 0:
+        raise ValueError(f"Soma das despesas de {casa} em {ano} não é positiva; carga recusada.")
+    antes = session.scalar(select(func.count()).where(Despesa.casa == casa, Despesa.ano == ano))
+    if antes >= MINIMO_PARA_CONFERIR and len(linhas) < antes * (1 - QUEDA_MAXIMA) and not forcar:
+        raise ValueError(
+            f"Despesas de {casa} em {ano} caíram de {antes} para {len(linhas)} linhas; "
+            "arquivo incompleto? Carga recusada."
+        )
+
+
 def recarregar_despesas(
     session: Session, casa: str, ano: int, linhas: list[dict[str, Any]], ingestao: FonteIngestao
 ) -> int:
@@ -299,6 +318,7 @@ def recarregar_despesas(
     retroativamente (glosas, restituições), então recarregar o ano inteiro é o mais seguro."""
     if not linhas:
         raise ValueError(f"Nenhuma despesa de {casa} em {ano}; abortando para não zerar o ano.")
+    _conferir_despesas(session, casa, ano, linhas)
     session.execute(delete(Despesa).where(Despesa.casa == casa, Despesa.ano == ano))
     base = {"casa": casa, "ano": ano, "ingestao_id": ingestao.id}
     for inicio in range(0, len(linhas), 5000):

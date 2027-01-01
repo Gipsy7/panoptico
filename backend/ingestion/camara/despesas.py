@@ -29,6 +29,24 @@ def _data(texto: str) -> date | None:
     return date.fromisoformat(texto[:10]) if texto else None
 
 
+def _valor(linha: dict[str, str]) -> Decimal:
+    """Valor líquido com o sinal do documento: despesa positiva, devolução negativa.
+
+    O sinal de `vlrLiquido` não é confiável: desde 22/12/2026 o arquivo o traz invertido na
+    maioria das linhas (e antes disso, só no auxílio-moradia). O módulo está certo, e com o sinal
+    de `vlrDocumento` a soma bate com o total da página de cada deputado no site da Câmara."""
+    liquido = Decimal(linha["vlrLiquido"] or "0")
+    documento = Decimal(linha["vlrDocumento"] or "0")
+    return liquido.copy_sign(documento) if documento and liquido else liquido
+
+
+def _id_documento(linha: dict[str, str]) -> str | None:
+    """`ideDocumento` numérico. As passagens (SIGEPA) trazem um UUID, que não identifica
+    documento consultável no site e não cabe na coluna: ficam sem id, como antes de 22/12/2026."""
+    ide = linha["ideDocumento"].strip()
+    return ide if ide and len(ide) <= 30 else None
+
+
 def normalizar(conteudo_zip: bytes) -> list[dict[str, Any]]:
     with zipfile.ZipFile(io.BytesIO(conteudo_zip)) as z:
         texto = z.read(z.namelist()[0]).decode("utf-8-sig")
@@ -43,10 +61,10 @@ def normalizar(conteudo_zip: bytes) -> list[dict[str, Any]]:
                 "categoria": comum.limpar_categoria(linha["txtDescricao"]),
                 "fornecedor": sem_cpf(linha["txtFornecedor"]),
                 "cnpj_cpf": linha["txtCNPJCPF"].strip() or None,
-                "valor": Decimal(linha["vlrLiquido"] or "0"),
+                "valor": _valor(linha),
                 "data": _data(linha["datEmissao"]),
                 "url_documento": linha["urlDocumento"] or None,
-                "id_externo": linha["ideDocumento"] or None,
+                "id_externo": _id_documento(linha),
             }
         )
     return registros

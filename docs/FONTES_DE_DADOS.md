@@ -33,6 +33,10 @@ Endpoints conferidos em 2026-10-06.
 - **Campos usados:** `ideCadastro`, `numMes`, `txtDescricao`, `txtFornecedor`, `txtCNPJCPF`, `vlrLiquido` (pode ser negativo: restituição), `datEmissao`, `urlDocumento`, `ideDocumento`.
 - Linhas sem `ideCadastro` são lideranças e órgãos (ignoradas).
 - **Atualização:** diária, e o ano inteiro muda retroativamente. Recarregamos o ano todo.
+- **Armadilhas (arquivo mudou por volta de 22/12/2026):**
+  - `vlrLiquido` passou a vir com o **sinal trocado** na maioria das linhas; o módulo está certo. O sinal usado é o de `vlrDocumento` (despesa positiva, devolução negativa). Conferido em 01/01/2027: cinco deputados batem ao centavo com a página `camara.leg.br/deputados/{id}?ano=2026`.
+  - Passagens (`PASSAGEM AÉREA - SIGEPA`) trazem UUID em `ideDocumento`; ficam sem `id_externo`.
+  - Em alguns dias o arquivo sai **sem as linhas do SIGEPA** (24 e 31/12/2026). A carga é recusada se o ano perder mais de 10% das linhas ou tiver soma negativa; `PANOPTICO_FORCAR=1` aceita a queda, depois de conferir.
 
 ## Senado: gastos da cota parlamentar (CEAPS)
 
