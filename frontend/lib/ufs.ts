@@ -28,6 +28,9 @@ export const UFS: { sigla: string; nome: string }[] = [
   { sigla: "TO", nome: "Tocantins" },
 ];
 
+/** "Santa Catarina" a partir de "SC"; sem sigla conhecida, a própria sigla. */
+export const nomeDaUf = (sigla: string) => UFS.find((u) => u.sigla === sigla)?.nome ?? sigla;
+
 // Estados que pedem "da"/"do" antes do nome; os demais levam "de" (de Pernambuco, de São Paulo).
 const ARTIGO: Record<string, "da" | "do"> = {
   BA: "da",
@@ -52,4 +55,16 @@ const ARTIGO: Record<string, "da" | "do"> = {
 export function doEstado(uf: string): string {
   const nome = UFS.find((u) => u.sigla === uf)?.nome ?? uf;
   return `${ARTIGO[uf] ?? "de"} ${nome}`;
+}
+
+/** "na Paraíba", "no Acre", "em Pernambuco". */
+export function noEstado(uf: string): string {
+  return doEstado(uf).replace(/^(do|da|de) /, (_, p: "do" | "da" | "de") => `${{ do: "no", da: "na", de: "em" }[p]} `);
+}
+
+/** O lugar com as preposições certas: cidade ("de Gaspar"), estado ("da Bahia") ou país ("do Brasil"). */
+export function comPreposicao(uf: string | null, ibge: string | null | undefined, nome: string) {
+  if (!uf) return { de: "do Brasil", em: "no Brasil" };
+  if (!ibge) return { de: doEstado(uf), em: noEstado(uf) };
+  return { de: `de ${nome}`, em: `em ${nome}` };
 }

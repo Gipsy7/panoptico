@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { BotaoAvisoLugar } from "@/components/botao-aviso-lugar";
 import { useCidadeAchada } from "@/components/localizacao-home";
 import { useLugar } from "@/components/lugar-escolhido";
 
@@ -65,6 +66,11 @@ export function PerguntasHome() {
           Projetos e votações
         </Link>
       </p>
+      {lugar && (
+        <div className="mt-4">
+          <BotaoAvisoLugar key={lugar.ibge} uf={lugar.uf} ibge={lugar.ibge} nome={lugar.nome} convite />
+        </div>
+      )}
     </section>
   );
 }

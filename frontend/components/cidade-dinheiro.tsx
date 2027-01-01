@@ -149,7 +149,6 @@ async function Cidade({ ibge }: { ibge: string }) {
               Por dentro de {estado}
             </Link>
           </p>
-          <BotaoAvisoLugar uf={uf} ibge={ibge} nome={municipio} />
         </div>
       </div>
       <Revelacao fallback={<EsqueletoSecao rotulo={`Carregando os dados de ${municipio}…`} secoes={4} />}>
@@ -849,6 +848,8 @@ async function CorpoDaCidade({
               : []),
           ]}
         />
+
+        <BotaoAvisoLugar uf={uf} ibge={ibge} nome={municipio} convite />
 
         <CompartilharWhatsApp
           caminho={`/cidade/${ibge}`}

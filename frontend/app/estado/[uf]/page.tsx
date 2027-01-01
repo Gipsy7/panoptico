@@ -330,7 +330,6 @@ async function Estado({ uf }: { uf: string }) {
           <p className="sobretitulo">Por dentro do estado</p>
           <h1 className="titulo-pagina">{e.nome}</h1>
           {partes.length > 0 && <p className="max-w-3xl text-lg leading-snug">{partes.join(" ")}</p>}
-          <BotaoAvisoLugar uf={uf} nome={e.nome} />
         </div>
         {tempo && <OQueMudou linha={tempo} lugar={e.nome} nomeEstado={uf} />}
         {abas.length > 0 ? (
@@ -338,6 +337,7 @@ async function Estado({ uf }: { uf: string }) {
         ) : (
           <p className="text-muted-foreground">Ainda não há dados carregados para este estado.</p>
         )}
+        <BotaoAvisoLugar uf={uf} nome={e.nome} convite />
       </div>
 
       <section aria-labelledby="tudo-estado" className="flex flex-col gap-3">

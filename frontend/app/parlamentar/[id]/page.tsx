@@ -438,7 +438,6 @@ async function Perfil({
             </div>
           </header>
           <LinkCorrecao tipo="parlamentar" id={String(p.id)} />
-          <BotaoAviso alvoTipo="parlamentar" alvoChave={chaveAlvo(p.casa, p.id_externo)} destino={p.nome_parlamentar} />
 
           <div className="hidden flex-col gap-3 lg:flex">{acoes}</div>
         </aside>
@@ -462,6 +461,7 @@ async function Perfil({
               explicacoes={explicacoes}
               temPessoa={pessoaId !== null}
             />
+            <BotaoAviso alvoTipo="parlamentar" alvoChave={chaveAlvo(p.casa, p.id_externo)} destino={p.nome_parlamentar} convite />
             {explicacoes.media}
             <div className="flex flex-col gap-3 lg:hidden">{acoes}</div>
           </div>

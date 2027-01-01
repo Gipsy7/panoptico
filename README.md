@@ -434,7 +434,7 @@ Leitura útil: [docs/DESIGN.md](docs/DESIGN.md) (padrões visuais), [docs/USABIL
 - [ ] Proposições e gastos da ALEP, presença nas comissões da ALESP, tela das emendas estaduais de SC
 - [ ] Fornecedores de outros Tribunais de Contas (MG exige reCAPTCHA; falta pedir acesso)
 - [x] Avisos no celular (Web Push) para deputados, senadores, projetos federais e lugares: resumo de no máximo 1 aviso por dia, sem telefone nem e-mail
-- [ ] Deixar os avisos mais fáceis de achar no site
+- [x] Avisos mais fáceis de achar: sino no topo de toda página e convite com exemplo depois da resposta
 - [ ] Teste com pessoas reais e auditoria de acessibilidade
 
 O plano completo está em [docs/DECISOES.md](docs/DECISOES.md) ("acervo local e regras para Justiça e controle").

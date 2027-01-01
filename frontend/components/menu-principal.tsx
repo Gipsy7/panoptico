@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { AlternarTema } from "@/components/alternar-tema";
+import { SinoCabecalho } from "@/components/avisos/sino-cabecalho";
 import { LugarNoCabecalho, useLugar } from "@/components/lugar-escolhido";
 import { tornarFundoInerte } from "@/lib/fundo-inerte";
 import { type Lugar, hrefDoMenu } from "@/lib/lugar";
@@ -82,6 +83,7 @@ export function MenuPrincipal() {
         <Link href="/#busca-titulo" aria-label="Procurar pelo nome" className="flex size-10 items-center justify-center rounded-[var(--raio)] border border-border hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-bronze">
           {LUPA}
         </Link>
+        <SinoCabecalho />
         <AlternarTema />
       </nav>
 
@@ -91,6 +93,10 @@ export function MenuPrincipal() {
           <AlternarTema />
         </div>
         <LugarNoCabecalho compacto />
+        {/* Abaixo de 360 px o sino não cabe na linha do cabeçalho: fica no topo do menu. */}
+        <div className="max-[359px]:hidden">
+          <SinoCabecalho />
+        </div>
         <button
           ref={botao}
           type="button"
@@ -126,7 +132,10 @@ export function MenuPrincipal() {
             className="absolute inset-0 size-full cursor-default"
           />
           <nav aria-label="Menu" className="relative border-b border-border bg-background px-4 pb-5 shadow-[var(--sombra-menu)]">
-            <div className="flex justify-end pt-1 sm:hidden">
+            <div className="flex items-center justify-end gap-2 pt-1 sm:hidden">
+              <div className="min-[360px]:hidden">
+                <SinoCabecalho />
+              </div>
               <AlternarTema />
             </div>
             <Link href="/#busca-titulo" onClick={() => setAberto(false)} className="mt-1 flex min-h-12 items-center gap-2 border-b border-border">

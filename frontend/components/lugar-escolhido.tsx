@@ -72,11 +72,11 @@ export function LugarNoCabecalho({ compacto = false }: { compacto?: boolean }) {
   return (
     <Link
       href={lugar ? `/cidade/${lugar.ibge}` : "/#cep"}
-      className="inline-flex min-h-10 max-w-[150px] min-w-0 items-center gap-1.5 max-[399px]:min-w-10 max-[399px]:justify-center max-[399px]:px-0 rounded-[var(--raio)] border border-border bg-card px-2.5 text-sm whitespace-nowrap hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-bronze"
+      className="inline-flex min-h-10 max-w-[150px] min-w-0 items-center gap-1.5 max-[479px]:min-w-10 max-[479px]:justify-center max-[479px]:px-0 rounded-[var(--raio)] border border-border bg-card px-2.5 text-sm whitespace-nowrap hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-bronze"
     >
       {PINO}
       {/* No celular estreito o nome some (fica para o leitor de tela): o cabeçalho cabe numa linha. */}
-      <span className={compacto ? "truncate max-[399px]:sr-only" : "truncate"}>
+      <span className={compacto ? "truncate max-[479px]:sr-only" : "truncate"}>
         {lugar ? (compacto ? lugar.nome : `${lugar.nome}, ${lugar.uf}`) : "Escolher cidade"}
       </span>
       {lugar && <span className="sr-only">: abrir a página da cidade</span>}

@@ -3,6 +3,7 @@ import { LinkCorrecao } from "@/components/avisar-erro/link-correcao";
 import { AvisosDoPerfil, RespostasCitado } from "@/components/avisar-erro/respostas-citado";
 import { SobreOCargo } from "@/components/cargo/sobre-o-cargo";
 import { PerguntasEleito } from "@/components/perfil/perguntas-eleito";
+import { BotaoAvisoLugar } from "@/components/botao-aviso-lugar";
 import { CabecalhoConfianca } from "@/components/perfil/cabecalho-confianca";
 import { cargoDoRotulo } from "@/lib/cargos";
 import type { Metadata } from "next";
@@ -58,6 +59,7 @@ import {
 } from "@/lib/api";
 import type { Eleito } from "@/lib/api";
 import { formatarReais } from "@/lib/formato";
+import { nomeDaUf } from "@/lib/ufs";
 import { JsonLdPerfil, montarDescricao, nomeComSigla } from "@/components/json-ld";
 import { LinkExterno } from "@/components/link-externo";
 
@@ -521,6 +523,13 @@ async function Perfil({
             sancoes={sancoes?.ok ? sancoes.dados : undefined}
             temPessoa={pessoaId !== null}
             abas={abas}
+          />
+
+          <BotaoAvisoLugar
+            uf={e.uf && e.uf !== "BR" ? e.uf : null}
+            ibge={e.municipio_ibge}
+            nome={e.municipio_ibge ? e.unidade : e.uf && e.uf !== "BR" ? nomeDaUf(e.uf) : "Brasil"}
+            convite
           />
 
           <div className="lg:hidden">{acoes}</div>

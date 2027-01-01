@@ -41,6 +41,8 @@
 - [2027-01-01: avisos no celular ligados na produção](#2027-01-01-avisos-no-celular-ligados-na-produção)
 - [2027-01-01: páginas da cidade e de representantes sem esperar a consulta mais lenta](#2027-01-01-páginas-da-cidade-e-de-representantes-sem-esperar-a-consulta-mais-lenta)
 - [2027-01-01: vídeo na home, perguntas em todos os perfis e páginas mais leves](#2027-01-01-vídeo-na-home-perguntas-em-todos-os-perfis-e-páginas-mais-leves)
+- [2027-01-01: gastos da Câmara com sinal trocado e backup parado](#2027-01-01-gastos-da-câmara-com-sinal-trocado-e-backup-parado)
+- [2027-01-01: convite para os avisos depois da resposta e sino no topo](#2027-01-01-convite-para-os-avisos-depois-da-resposta-e-sino-no-topo)
 - [2026-11-07: quanto custa o mandato (Frente 6)](#2026-11-07-quanto-custa-o-mandato-frente-6)
 - [2026-11-07: custo da câmara por morador e a média do estado (Frente 6)](#2026-11-07-custo-da-câmara-por-morador-e-a-média-do-estado-frente-6)
 - [2026-10-29: medidas provisórias e vetos do Presidente](#2026-10-29-medidas-provisórias-e-vetos-do-presidente)
@@ -2367,3 +2369,18 @@ Avaliadores da OBVC notaram demora. Medido na produção, como num celular em 4G
 
 - **Custo aceito:** sem JavaScript, essas listas não abrem; os primeiros itens, os totais e o link da fonte continuam na página.
 - **Use `AoAbrir`** para lista fechada com dezenas de itens; lista curta continua em `<details>` comum.
+
+## 2027-01-01: gastos da Câmara com sinal trocado e backup parado
+
+- Desde cerca de 22/12/2026 o arquivo de cotas da Câmara traz o valor líquido com o sinal invertido. As cargas de 24 e 31/12 gravaram os gastos negativos de 2025 e 2026. O sinal agora segue o valor do documento, e as passagens (SIGEPA), que vêm com identificador longo, voltaram a entrar.
+- Trava na carga: soma do ano zerada ou negativa, ou queda de mais de 10% nas linhas, recusa o arquivo e mantém o que havia (`PANOPTICO_FORCAR=1` aceita a queda, depois de conferida).
+- Recarga de 2025 e 2026 feita em 01/01/2027, com cópia do banco antes: R$ 247,4 milhões e R$ 230,5 milhões. Cinco deputados conferidos com a página da Câmara em 2026, iguais ao centavo. As médias de 2026 subiram porque as passagens não entravam.
+- Total negativo de uma pessoa pode ser legítimo (ex-deputado que só teve devoluções no ano).
+- O `backup.sh` tinha um `\n` escrito no meio do comando do `pg_dump` e falhou todo dia de 11/11/2026 a 01/01/2027. Corrigido. Falha de backup ainda não gera alerta ao dono.
+
+## 2027-01-01: convite para os avisos depois da resposta e sino no topo
+
+- O botão de avisos ficava no topo ou na coluna lateral, antes de a pessoa saber por que o usaria. Escolhidas as versões B e A dos protótipos.
+- Convite: depois da resposta da página (perguntas do perfil, abas da cidade e do estado, home com cidade escolhida), com uma pergunta, um modelo do aviso e o botão. O modelo diz o tipo de novidade e nunca inventa voto ou valor. Com o aviso ligado, sobra só o botão.
+- Vereador, deputado estadual, prefeito, governador e presidente ainda não têm aviso próprio: o convite oferece a cidade, o estado ou o Brasil.
+- Sino no cabeçalho de toda página: abre o alvo da página, a cidade escolhida e o Brasil. Não pede permissão sozinho; fica cheio quando o aparelho já recebe avisos. Abaixo de 360 px vai para o topo do menu, e o nome da cidade no cabeçalho só aparece a partir de 480 px, para tudo caber numa linha.

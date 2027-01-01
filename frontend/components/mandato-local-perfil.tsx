@@ -6,6 +6,7 @@ import { GastosLocaisSecao, PresencaLocalSecao, VotacoesLocaisSecao, casaNaMatri
 import { AvisoErro } from "@/components/aviso-erro";
 import { FotoVereador } from "@/components/camara-secao";
 import { SobreOCargo } from "@/components/cargo/sobre-o-cargo";
+import { BotaoAvisoLugar } from "@/components/botao-aviso-lugar";
 import { CabecalhoConfianca } from "@/components/perfil/cabecalho-confianca";
 import { CarreiraSecao } from "@/components/carreira-secao";
 import { AntecessoresLinha } from "@/components/eleicao/antecessores-linha";
@@ -35,6 +36,7 @@ import { PerguntasLocais } from "@/components/perfil/perguntas-locais";
 import { ComoCobrar } from "@/components/perfil/como-cobrar";
 import { montarChecklist } from "@/lib/checklist-perfil";
 import { formatarData, formatarReais } from "@/lib/formato";
+import { nomeDaUf } from "@/lib/ufs";
 import { LinkExterno } from "@/components/link-externo";
 
 /** Perfil de quem está no cargo numa câmara ou assembleia, com os dados da própria casa. */
@@ -311,6 +313,13 @@ export async function PerfilMandatoLocal({ id, paginaVotos }: { id: string; pagi
             temPessoa={pessoaId !== null}
             abas={abas}
           />
+          <BotaoAvisoLugar
+            uf={v.uf}
+            ibge={camara ? v.municipio_ibge : null}
+            nome={(camara && v.municipio_nome) || nomeDaUf(v.uf)}
+            convite
+          />
+
           <Link href={`/comparar/local?a=${v.id}`} className="botao-linha self-start">
             Comparar com outro {camara ? "vereador desta câmara" : "deputado desta assembleia"}
           </Link>
