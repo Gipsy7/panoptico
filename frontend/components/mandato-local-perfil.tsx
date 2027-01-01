@@ -13,7 +13,7 @@ import { TabelaResultado } from "@/components/eleicao/tabela-resultado";
 import { EmendasDoDeputadoEstadual } from "@/components/emendas-estaduais";
 import { SubsidioEstadualSecao } from "@/components/subsidio-estadual";
 import { TetoVereadorSecao } from "@/components/teto-vereador-secao";
-import { SancoesSecao, TEXTO_REGISTRO } from "@/components/sancoes-secao";
+import { SancoesSecao } from "@/components/sancoes-secao";
 import { ServicoFederalSecao } from "@/components/servico-federal-secao";
 import { CandidaturaSecao } from "@/components/candidatura-secao";
 import { CompartilharWhatsApp } from "@/components/compartilhar";
@@ -28,16 +28,14 @@ import { PorQueFalta } from "@/components/por-que-falta";
 import { ContratosSocioSecao } from "@/components/contratos-socio-secao";
 import { LinhaDoTempoSecao } from "@/components/linha-do-tempo-secao";
 import { AbasDetalhe, type AbaDetalhe } from "@/components/painel/abas-detalhe";
-import { formatarNumero } from "@/components/painel/barra-comparacao";
-import { CartaoNumero, GradeCartoes } from "@/components/painel/cartao-numero";
 import { ListaPerguntas, Pergunta } from "@/components/painel/pergunta";
 import { getAntecessores, getCanais, getEleito, getResultadoEleicao, getEmendasDeputadoEstadual, getLinhaDoTempo, getSancoes, getVereador, getVotacoesLocais, type VereadorDetalhe } from "@/lib/api";
-import { CartaoChecklist, ChecklistPerfil, DESTINO_CHECKLIST } from "@/components/perfil/checklist-perfil";
+import { ChecklistPerfil, DESTINO_CHECKLIST } from "@/components/perfil/checklist-perfil";
+import { PerguntasLocais } from "@/components/perfil/perguntas-locais";
 import { ComoCobrar } from "@/components/perfil/como-cobrar";
 import { montarChecklist } from "@/lib/checklist-perfil";
-import { formatarData, formatarGastos, formatarReais, formatarReaisCompacto } from "@/lib/formato";
+import { formatarData, formatarReais } from "@/lib/formato";
 import { LinkExterno } from "@/components/link-externo";
-import { TermoOficial } from "@/components/termo-oficial";
 
 /** Perfil de quem está no cargo numa câmara ou assembleia, com os dados da própria casa. */
 export async function PerfilMandatoLocal({ id, paginaVotos }: { id: string; paginaVotos?: string }) {
@@ -71,7 +69,6 @@ export async function PerfilMandatoLocal({ id, paginaVotos }: { id: string; pagi
   const pessoaId = linha.ok ? linha.dados.pessoa_id : null;
   const sancoes = pessoaId !== null ? await getSancoes(pessoaId) : null;
   const dEleicao = eleicao?.ok ? eleicao.dados : null;
-  const mediaCasa = `Média da ${nomeCasa}`;
   const comRegistroDeVoto = votacoes.ok && votacoes.dados.casa_registra;
   const faltam = [
     !v.gastos && "gastos do gabinete",
@@ -304,117 +301,16 @@ export async function PerfilMandatoLocal({ id, paginaVotos }: { id: string; pagi
           {v.eleito_2026 && <SeloEleitoFuturo eleito={v.eleito_2026} atualizadoEm={v.atualizado_em} />}
 
 
-          <GradeCartoes rotulo="Números principais">
-            {v.presenca && v.presenca.sessoes > 0 && (
-              <CartaoNumero
-                destino="presenca"
-                rotulo="Presença nas sessões, ano atual e anterior"
-                valor={String(v.presenca.presencas)}
-                complemento={`de ${v.presenca.sessoes}`}
-                largo
-                comparacao={
-                  v.presenca.media_casa !== null
-                    ? {
-                        pessoa: { rotulo: v.nome, valor: (100 * v.presenca.presencas) / v.presenca.sessoes },
-                        media: { rotulo: mediaCasa, valor: v.presenca.media_casa },
-                        formato: "percentual",
-                        escala: 100,
-                      }
-                    : undefined
-                }
-              />
-            )}
-            {v.subsidio && v.subsidio.valor !== null && (
-              <CartaoNumero
-                destino="salario"
-                rotulo="Salário bruto (subsídio) por mês"
-                valor={formatarReais(v.subsidio.valor, true)}
-                apoio={v.uf === "DF" ? "Igual para toda a Câmara Legislativa" : "Igual para toda a Assembleia"}
-              />
-            )}
-            {v.gastos && (
-              <CartaoNumero
-                destino="gastos"
-                rotulo={`Verba do gabinete em ${v.gastos.ano}`}
-                valor={v.gastos.total === 0 ? formatarGastos(0) : formatarReaisCompacto(v.gastos.total)}
-                apoio={v.gastos.media_casa !== null ? `Média ${formatarReaisCompacto(v.gastos.media_casa)}` : undefined}
-              />
-            )}
-            {emendasEstaduais && (
-              <CartaoNumero
-                destino="emendas-estaduais"
-                rotulo="Emendas ao orçamento do Estado, pagas"
-                valor={formatarReaisCompacto(emendasEstaduais.total_pago)}
-                comparacao={
-                  emendasEstaduais.media_casa_pago !== null
-                    ? {
-                        pessoa: { rotulo: v.nome, valor: emendasEstaduais.total_pago },
-                        media: { rotulo: mediaCasa, valor: emendasEstaduais.media_casa_pago },
-                        formato: "reais-compacto",
-                      }
-                    : undefined
-                }
-              />
-            )}
-            {comRegistroDeVoto && votacoes.ok && (
-              <CartaoNumero
-                destino="votos"
-                rotulo="Votações nominais, ano atual e anterior"
-                valor={String(votacoes.dados.votou)}
-                complemento={`de ${votacoes.dados.total}`}
-                apoio="Em que registrou voto"
-              />
-            )}
-            <CartaoNumero
-              destino="proposicoes"
-              rotulo="Projetos como autor ou coautor"
-              valor={formatarNumero(v.projetos, "inteiro")}
-              apoio={`${formatarNumero(v.proposicoes, "inteiro")} proposições no total`}
-            />
-            {v.eleicao_recente?.bens && (
-              <CartaoNumero
-                destino="candidatura-recente"
-                rotulo={`Bens declarados em ${v.eleicao_recente.bens.candidatura.ano}`}
-                valor={formatarReaisCompacto(v.eleicao_recente.bens.total)}
-                apoio={
-                  v.eleicao_recente.bens.anterior
-                    ? `Em ${v.eleicao_recente.bens.anterior.candidatura.ano}: ${formatarReaisCompacto(v.eleicao_recente.bens.anterior.total)}`
-                    : "Valor informado ao TSE"
-                }
-              />
-            )}
-            {dEleicao?.bens && (
-              <CartaoNumero
-                destino="candidatura"
-                rotulo={`Bens declarados em ${dEleicao.bens.candidatura.ano}`}
-                valor={formatarReaisCompacto(dEleicao.bens.total)}
-                apoio={
-                  dEleicao.bens.anterior
-                    ? `Em ${dEleicao.bens.anterior.candidatura.ano}: ${formatarReaisCompacto(dEleicao.bens.anterior.total)}`
-                    : "Valor informado ao TSE"
-                }
-              />
-            )}
-            {dEleicao?.votos != null && (
-              <CartaoNumero
-                destino="quem-e"
-                rotulo={`Votos recebidos em ${dEleicao.ano_eleicao}`}
-                valor={formatarNumero(dEleicao.votos, "inteiro")}
-                apoio="Número informado pelo TSE"
-              />
-            )}
-            {sancoes?.ok && (
-              <CartaoNumero
-                destino="sancoes"
-                rotulo="Registros na CGU e no TCU"
-                valor={sancoes.dados.itens.length === 0 ? "Nenhum" : String(sancoes.dados.itens.length)}
-                apoio={sancoes.dados.atualizado_em ? `Consulta de ${formatarData(sancoes.dados.atualizado_em)}` : undefined}
-              />
-            )}
-          </GradeCartoes>
-          <CartaoChecklist checklist={checklist} />
-          <p className="text-sm text-muted-foreground">Toque ou clique num número para ver o detalhe, com a fonte e a data.</p>
-
+          <PerguntasLocais
+            v={v}
+            nomeCasa={nomeCasa}
+            votacoes={votacoes.ok ? votacoes.dados : null}
+            emendas={emendasEstaduais}
+            eleicao={dEleicao}
+            sancoes={sancoes?.ok ? sancoes.dados : undefined}
+            temPessoa={pessoaId !== null}
+            abas={abas}
+          />
           <Link href={`/comparar/local?a=${v.id}`} className="botao-linha self-start">
             Comparar com outro {camara ? "vereador desta câmara" : "deputado desta assembleia"}
           </Link>
@@ -440,21 +336,6 @@ export async function PerfilMandatoLocal({ id, paginaVotos }: { id: string; pagi
               )}
               <FonteRodape fonte={v.fonte_nome} url={v.fonte_url} atualizadoEm={v.atualizado_em} />
             </Pergunta>
-            {v.presenca && (
-              <Pergunta
-                id="entender-presenca"
-                pergunta="O que entra na conta da presença?"
-                resposta="As sessões plenárias com lista de presença lançada"
-              >
-                <p>
-                  Em {v.presenca.sessoes} sessões, {v.nome} aparece na lista de presença de {v.presenca.presencas}.
-                  Ausências justificadas (licença, missão oficial) não aparecem separadas nos dados da {nomeCasa}.
-                </p>
-                <p className="text-muted-foreground">
-                  Parte do trabalho de quem está no cargo acontece fora das sessões e não entra neste número.
-                </p>
-              </Pergunta>
-            )}
             {(v.gastos?.media_casa != null || v.presenca?.media_casa != null) && (
               <Pergunta
                 id="entender-media"
@@ -466,27 +347,6 @@ export async function PerfilMandatoLocal({ id, paginaVotos }: { id: string; pagi
                   período entra com zero. Nas barras, bronze é sempre esta pessoa e cinza é sempre a média.
                 </p>
                 <p className="text-muted-foreground">A média dá o contexto; não é meta nem nota.</p>
-              </Pergunta>
-            )}
-            {pessoaId !== null && (
-              <Pergunta
-                id="entender-registro"
-                pergunta="O que é um registro na CGU e no TCU?"
-                resposta="Uma punição ou decisão que um órgão público registrou"
-              >
-                <p>
-                  A Controladoria-Geral da União (CGU) mantém os cadastros de quem foi punido por órgãos públicos{" "}
-                  <span className="text-muted-foreground">
-                    (<TermoOficial id="cadastros-cgu">CEIS, CNEP e CEAF</TermoOficial>)
-                  </span>. O Tribunal de Contas da União (TCU)
-                  publica quem teve as contas julgadas irregulares ou foi proibido de exercer cargo público.
-                </p>
-                <p>{TEXTO_REGISTRO}</p>
-                <p>
-                  <a href="#ver-sancoes" className="alvo-link underline underline-offset-2">
-                    Ver os registros desta pessoa
-                  </a>
-                </p>
               </Pergunta>
             )}
           </ListaPerguntas>

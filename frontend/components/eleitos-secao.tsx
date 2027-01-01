@@ -1,7 +1,7 @@
-import Link from "next/link";
-
 import { FonteRodape } from "@/components/fonte-rodape";
-import { ListaResumida } from "@/components/painel/lista-resumida";
+import { Iniciais, type PessoaLinha } from "@/components/linha-pessoa";
+import { AoAbrir } from "@/components/painel/ao-abrir";
+import { ListaPessoas } from "@/components/painel/lista-pessoas";
 import { type Eleito, type ListaEleitos, legendaFoto, urlFotoDe } from "@/lib/api";
 
 /** Vereadores de uma cidade ou deputados estaduais de um estado, como eleitos no TSE. */
@@ -24,18 +24,10 @@ export function EleitosSecao({
 }) {
   if (recolhido) {
     return (
-      <details className="painel">
-        <summary className="cursor-pointer font-medium">
-          {titulo} na eleição ({dados.itens.length}), segundo o TSE
-        </summary>
-        <ul className="mt-3 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
-          {dados.itens.map((e) => (
-            <li key={e.id} className="border-b border-border">
-              <CartaoEleito eleito={e} />
-            </li>
-          ))}
-        </ul>
-      </details>
+      <AoAbrir
+        resumo={`${titulo} na eleição (${dados.itens.length}), segundo o TSE`}
+        lista={{ tipo: "pessoas", itens: dados.itens.map(linhaDoEleito) }}
+      />
     );
   }
   return (
@@ -49,48 +41,29 @@ export function EleitosSecao({
       {dados.itens.length === 0 ? (
         <p className="text-muted-foreground">Nenhum dado carregado ainda.</p>
       ) : (
-        <ListaResumida
-          limite={limite}
-          itens={dados.itens.map((e) => (
-            <li key={e.id} className="border-b border-border">
-              <CartaoEleito eleito={e} />
-            </li>
-          ))}
-        />
+        <ListaPessoas limite={limite} pessoas={dados.itens.map(linhaDoEleito)} />
       )}
       <FonteRodape fonte={dados.fonte_nome} url={dados.fonte_url} atualizadoEm={dados.atualizado_em} />
     </section>
   );
 }
 
-function CartaoEleito({ eleito }: { eleito: Eleito }) {
-  const href = eleito.parlamentar_id ? `/parlamentar/${eleito.parlamentar_id}` : `/eleito/${eleito.id}`;
-  return (
-    <Link
-      href={href}
-      className="group flex items-center gap-4 py-3 transition-colors duration-300 hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-    >
-      <FotoOuIniciais eleito={eleito} decorativa />
-      <div className="min-w-0">
-        <p className="truncate text-base font-semibold">{eleito.nome_urna}</p>
-        <p className="text-sm text-muted-foreground">
-          {[eleito.partido, eleito.uf].filter(Boolean).join(" · ")}
-        </p>
-        {eleito.votos != null && (
-          <p className="text-sm text-muted-foreground">{eleito.votos.toLocaleString("pt-BR")} votos</p>
-        )}
-        {eleito.parlamentar_id ? (
-          <p className="text-sm font-medium text-bronze-texto">Hoje é deputado federal</p>
-        ) : (
-          eleito.depois && (
-            <p className="text-sm font-medium text-bronze-texto">
-              Eleito {eleito.depois.cargo.toLowerCase()} de {eleito.depois.unidade} em {eleito.depois.ano}
-            </p>
-          )
-        )}
-      </div>
-    </Link>
-  );
+function linhaDoEleito(eleito: Eleito): PessoaLinha {
+  return {
+    id: eleito.id,
+    href: eleito.parlamentar_id ? `/parlamentar/${eleito.parlamentar_id}` : `/eleito/${eleito.id}`,
+    nome: eleito.nome_urna,
+    foto: eleito.foto ? urlFotoDe(eleito) : null,
+    linhas: [
+      [eleito.partido, eleito.uf].filter(Boolean).join(" · "),
+      eleito.votos != null ? `${eleito.votos.toLocaleString("pt-BR")} votos` : "",
+    ].filter(Boolean),
+    destaque: eleito.parlamentar_id
+      ? "Hoje é deputado federal"
+      : eleito.depois
+        ? `Eleito ${eleito.depois.cargo.toLowerCase()} de ${eleito.depois.unidade} em ${eleito.depois.ano}`
+        : undefined,
+  };
 }
 
 /** Foto do TSE quando houver; senão, as iniciais. */
@@ -122,21 +95,6 @@ export function FotoOuIniciais({
         style={{ width: tamanho, height: Math.round((tamanho * 4) / 3) }}
       />
       {ano && <span className="text-xs leading-none text-muted-foreground">{ano}</span>}
-    </span>
-  );
-}
-
-/** Sem foto: as iniciais no lugar. */
-export function Iniciais({ nome, tamanho = 44 }: { nome: string; tamanho?: number }) {
-  const partes = nome.split(/\s+/).filter(Boolean);
-  const iniciais = ((partes[0]?.[0] ?? "") + (partes.length > 1 ? partes.at(-1)![0] : "")).toUpperCase();
-  return (
-    <span
-      aria-hidden
-      style={{ width: tamanho, height: Math.round((tamanho * 4) / 3) }}
-      className="flex shrink-0 items-center justify-center rounded-[2px] bg-muted font-heading text-lg text-foreground"
-    >
-      {iniciais}
     </span>
   );
 }

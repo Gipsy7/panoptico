@@ -17,6 +17,7 @@ import { IndicadorRolagem } from "@/components/revelar";
 import { getDinheiroFederal, getIndicadoresUfs, getObrasEstados } from "@/lib/api";
 import { paradasACada100 } from "@/lib/obras";
 import { SITE_URL } from "@/lib/site";
+import { VideoProjeto } from "@/components/video-projeto";
 
 const REPOSITORIO = "https://github.com/Gipsy7/panoptico";
 
@@ -88,6 +89,21 @@ export default function Home() {
         <IndicadorRolagem className="absolute inset-x-0 bottom-2 hidden md:flex" />
       </section>
       </LocalizacaoProvider>
+
+      <section aria-labelledby="video-titulo" className="revelar grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16">
+        <div className="revelar-item flex flex-col gap-3">
+          <p className="sobretitulo">Em 1 minuto</p>
+          <h2 id="video-titulo" className="text-3xl leading-tight text-balance sm:text-4xl">
+            O que é o Panóptico?
+          </h2>
+          <p className="max-w-lg text-muted-foreground">
+            A ideia do projeto num vídeo curto, com legendas.
+          </p>
+        </div>
+        <div className="revelar-item">
+          <VideoProjeto />
+        </div>
+      </section>
 
       <section aria-labelledby="busca-titulo" className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16">
         <div className="revelar-item flex flex-col gap-3">

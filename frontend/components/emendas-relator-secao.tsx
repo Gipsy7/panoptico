@@ -1,7 +1,8 @@
 import { TabelaRolavel } from "@/components/ui/tabela-rolavel";
 import { FonteRodape } from "@/components/fonte-rodape";
+import { AoAbrir } from "@/components/painel/ao-abrir";
 import type { EmendasRelator } from "@/lib/api";
-import { formatarData, formatarReais } from "@/lib/formato";
+import { formatarReais } from "@/lib/formato";
 import { LinkExterno } from "@/components/link-externo";
 import { TermoOficial } from "@/components/termo-oficial";
 
@@ -61,28 +62,10 @@ export function EmendasRelatorSecao({ dados }: { dados: EmendasRelator }) {
         reproduz o que consta no registro oficial.
       </p>
 
-      <details className="painel">
-        <summary className="cursor-pointer font-medium">
-          Ver as {dados.itens.length}
-          {dados.quantidade > dados.itens.length ? " maiores" : ""} indicações
-        </summary>
-        <ul className="mt-3 flex flex-col gap-4">
-          {dados.itens.map((i) => (
-            <li key={i.numero} className="flex flex-col gap-1 border-t pt-3 text-sm">
-              <p className="font-medium">
-                {i.beneficiario}
-                {i.uf && <span className="font-normal text-muted-foreground"> · {i.uf}</span>}
-              </p>
-              {i.objeto && <p>{i.objeto}</p>}
-              <p className="text-muted-foreground">
-                {i.orgao ?? "Órgão não informado"} · registro nº {i.numero}
-                {i.data_cadastro && <> · cadastrado em {formatarData(i.data_cadastro)}</>}
-              </p>
-              <p className="tabular-nums">Valor indicado {formatarReais(i.valor_solicitado)}</p>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <AoAbrir
+        resumo={`Ver as ${dados.itens.length}${dados.quantidade > dados.itens.length ? " maiores" : ""} indicações`}
+        lista={{ tipo: "indicacoes", itens: dados.itens }}
+      />
 
       <p className="text-sm">
         <LinkExterno

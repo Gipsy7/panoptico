@@ -2,6 +2,7 @@ import { FimDoPerfil } from "@/components/avisar-erro/entradas";
 import { LinkCorrecao } from "@/components/avisar-erro/link-correcao";
 import { AvisosDoPerfil, RespostasCitado } from "@/components/avisar-erro/respostas-citado";
 import { SobreOCargo } from "@/components/cargo/sobre-o-cargo";
+import { PerguntasEleito } from "@/components/perfil/perguntas-eleito";
 import { CabecalhoConfianca } from "@/components/perfil/cabecalho-confianca";
 import { cargoDoRotulo } from "@/lib/cargos";
 import type { Metadata } from "next";
@@ -16,7 +17,7 @@ import { SeloEleitoFuturo } from "@/components/eleito-futuro";
 import { CarreiraSecao } from "@/components/carreira-secao";
 import { TabelaResultado } from "@/components/eleicao/tabela-resultado";
 import { AntecessoresLinha } from "@/components/eleicao/antecessores-linha";
-import { SancoesSecao, TEXTO_REGISTRO } from "@/components/sancoes-secao";
+import { SancoesSecao } from "@/components/sancoes-secao";
 import { ServicoFederalSecao } from "@/components/servico-federal-secao";
 import { CandidaturaSecao } from "@/components/candidatura-secao";
 import { CompartilharWhatsApp } from "@/components/compartilhar";
@@ -29,9 +30,7 @@ import { LinhaDoTempoSecao } from "@/components/linha-do-tempo-secao";
 import { Revelacao } from "@/components/revelacao";
 import { FonteRodape } from "@/components/fonte-rodape";
 import { AbasDetalhe, type AbaDetalhe } from "@/components/painel/abas-detalhe";
-import { formatarNumero } from "@/components/painel/barra-comparacao";
-import { CartaoNumero, GradeCartoes } from "@/components/painel/cartao-numero";
-import { ListaPerguntas, Pergunta } from "@/components/painel/pergunta";
+import { Pergunta } from "@/components/painel/pergunta";
 import { AgendaSecao } from "@/components/executivo-agenda";
 import { AtosPresidenciaisSecao } from "@/components/executivo-atos";
 import {
@@ -40,10 +39,7 @@ import {
   ContasDoGoverno,
   ContratosDaCidade,
   EmendasDaCidade,
-  comparacaoContas,
   nomeDoGoverno,
-  num,
-  rotuloPeriodo,
 } from "@/components/executivo-dinheiro";
 import {
   type EleitoDetalhe,
@@ -61,7 +57,7 @@ import {
   urlFotoDe,
 } from "@/lib/api";
 import type { Eleito } from "@/lib/api";
-import { formatarData, formatarReais, formatarReaisCompacto } from "@/lib/formato";
+import { formatarReais } from "@/lib/formato";
 import { JsonLdPerfil, montarDescricao, nomeComSigla } from "@/components/json-ld";
 import { LinkExterno } from "@/components/link-externo";
 
@@ -114,11 +110,6 @@ function pessoaDaChapa(p: Eleito, cargo: string, atual: number): PessoaDaChapa {
 }
 
 const CARGO_EXECUTIVO = /^(vice-)?(presidente|governador|prefeito)/i;
-
-function anoPosse(dados: Record<string, unknown> | null): string {
-  const periodo = dados?.periodo as { inicio?: string } | undefined;
-  return periodo?.inicio?.slice(0, 4) ?? "";
-}
 
 function texto(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
@@ -522,111 +513,19 @@ async function Perfil({
           {painel && <AvisoDoGoverno painel={painel} />}
 
 
-          <GradeCartoes rotulo="Números principais">
-            {painel?.contas.disponivel && painel.ente.tipo !== "uniao" && (
-              <CartaoNumero
-                destino="gov-contas"
-                rotulo={`${painel.ente.nome}: gasto por habitante em ${num(painel.contas.dados, "ano")}`}
-                valor={
-                  num(painel.contas.dados, "despesa_por_habitante") != null
-                    ? formatarReais(num(painel.contas.dados, "despesa_por_habitante")!, true)
-                    : "Não informado pela fonte"
-                }
-                apoio={painel.titular ? `Contas de ${nomeDoGoverno(painel)}` : `Número do governo, não do vice`}
-                largo
-                comparacao={comparacaoContas(painel).comparacao}
-              />
-            )}
-            {painel?.emendas.disponivel && num(painel.emendas.dados, "total_geral") != null && (
-              <CartaoNumero
-                destino="gov-emendas"
-                rotulo={`Emendas recebidas pela cidade ${rotuloPeriodo(painel.emendas.dados)}`}
-                valor={formatarReaisCompacto(num(painel.emendas.dados, "total_geral")!)}
-                apoio="Todos os tipos de emenda"
-              />
-            )}
-            {comAtos && painel.medidas_provisorias.disponivel && num(painel.medidas_provisorias.dados, "total") != null && (
-              <CartaoNumero
-                destino="gov-mpv"
-                rotulo={`Medidas provisórias editadas desde a posse (${anoPosse(painel.medidas_provisorias.dados)})`}
-                valor={String(num(painel.medidas_provisorias.dados, "total"))}
-                apoio="Mandato atual, sem média"
-              />
-            )}
-            {comAtos && painel.vetos.disponivel && num(painel.vetos.dados, "total") != null && (
-              <CartaoNumero
-                destino="gov-vetos"
-                rotulo={`Vetos desde a posse (${anoPosse(painel.vetos.dados)})`}
-                valor={String(num(painel.vetos.dados, "total"))}
-                apoio="Mandato atual, sem média"
-              />
-            )}
-            {e.votos != null && (
-              <CartaoNumero
-                destino="quem-e"
-                rotulo={`Votos recebidos em ${e.ano_eleicao}`}
-                valor={formatarNumero(e.votos, "inteiro")}
-                apoio="Número informado pelo TSE"
-              />
-            )}
-            {e.bens && (
-              <CartaoNumero
-                destino="candidatura"
-                rotulo={`Bens declarados em ${e.bens.candidatura.ano}`}
-                valor={formatarReaisCompacto(e.bens.total)}
-                apoio={
-                  e.bens.anterior
-                    ? `Em ${e.bens.anterior.candidatura.ano}: ${formatarReaisCompacto(e.bens.anterior.total)}`
-                    : "Valor informado ao TSE"
-                }
-              />
-            )}
-            {recente?.bens && (
-              <CartaoNumero
-                destino="candidatura-recente"
-                rotulo={`Bens declarados em ${recente.bens.candidatura.ano}`}
-                valor={formatarReaisCompacto(recente.bens.total)}
-                apoio={
-                  recente.bens.anterior
-                    ? `Em ${recente.bens.anterior.candidatura.ano}: ${formatarReaisCompacto(recente.bens.anterior.total)}`
-                    : "Valor informado ao TSE"
-                }
-              />
-            )}
-            {recente?.campanha && (
-              <CartaoNumero
-                destino="candidatura-recente"
-                rotulo={`Dinheiro arrecadado na campanha de ${recente.campanha.candidatura.ano}`}
-                valor={formatarReaisCompacto(recente.campanha.receitas_total)}
-                apoio={`Gasto declarado: ${formatarReaisCompacto(recente.campanha.despesas_total)}`}
-              />
-            )}
-            {e.campanha && (
-              <CartaoNumero
-                destino="candidatura"
-                rotulo={`Dinheiro arrecadado na campanha de ${e.campanha.candidatura.ano}`}
-                valor={formatarReaisCompacto(e.campanha.receitas_total)}
-                apoio={`Gasto declarado: ${formatarReaisCompacto(e.campanha.despesas_total)}`}
-              />
-            )}
-            {disputadas > 0 && (
-              <CartaoNumero destino="carreira" rotulo="Eleições que disputou" valor={String(disputadas)} apoio="Candidaturas no TSE" />
-            )}
-            {sancoes?.ok && (
-              <CartaoNumero
-                destino="sancoes"
-                rotulo="Registros na CGU e no TCU"
-                valor={sancoes.dados.itens.length === 0 ? "Nenhum" : String(sancoes.dados.itens.length)}
-                apoio={sancoes.dados.atualizado_em ? `Consulta de ${formatarData(sancoes.dados.atualizado_em)}` : undefined}
-              />
-            )}
-          </GradeCartoes>
-          <p className="text-sm text-muted-foreground">Toque ou clique num número para ver o detalhe, com a fonte e a data.</p>
+          <PerguntasEleito
+            e={e}
+            painel={painel}
+            comAtos={Boolean(comAtos)}
+            disputadas={disputadas}
+            sancoes={sancoes?.ok ? sancoes.dados : undefined}
+            temPessoa={pessoaId !== null}
+            abas={abas}
+          />
 
           <div className="lg:hidden">{acoes}</div>
 
-          <ListaPerguntas titulo="Para entender os números">
-            {!emCargoFuturo && (
+          {!emCargoFuturo && (
               <Pergunta
                 id="entender-cargo"
                 pergunta="Por que não aparecem os gastos e os votos no cargo?"
@@ -660,40 +559,7 @@ async function Perfil({
                   </div>
                 )}
               </Pergunta>
-            )}
-            {(e.bens || e.campanha || recente?.bens || recente?.campanha) && (
-              <Pergunta
-                id="entender-bens"
-                pergunta="De onde vêm os bens e o dinheiro da campanha?"
-                resposta="Do que a pessoa declarou ao TSE ao se candidatar"
-              >
-                <p>
-                  Os bens são os que a própria pessoa declarou ao registrar a candidatura, com o valor que ela informou. As
-                  receitas e despesas vêm da prestação de contas da campanha. O TSE não confere o valor de mercado dos bens.
-                </p>
-                <FonteRodape fonte={e.fonte_nome} url={e.fonte_url} atualizadoEm={e.atualizado_em} />
-              </Pergunta>
-            )}
-            {pessoaId !== null && (
-              <Pergunta
-                id="entender-registro"
-                pergunta="O que é um registro na CGU e no TCU?"
-                resposta="Uma punição ou decisão que um órgão público registrou"
-              >
-                <p>
-                  A Controladoria-Geral da União (CGU) mantém os cadastros de quem foi punido por órgãos públicos{" "}
-                  <span className="text-muted-foreground">(CEIS, CNEP e CEAF)</span>. O Tribunal de Contas da União (TCU)
-                  publica quem teve as contas julgadas irregulares ou foi proibido de exercer cargo público.
-                </p>
-                <p>{TEXTO_REGISTRO}</p>
-                <p>
-                  <a href="#ver-sancoes" className="alvo-link underline underline-offset-2">
-                    Ver os registros desta pessoa
-                  </a>
-                </p>
-              </Pergunta>
-            )}
-          </ListaPerguntas>
+          )}
 
           <AbasDetalhe titulo="Mais sobre este mandato" abas={abas} soGaveta />
 

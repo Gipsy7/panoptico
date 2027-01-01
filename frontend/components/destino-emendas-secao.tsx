@@ -1,14 +1,9 @@
 import { TabelaRolavel } from "@/components/ui/tabela-rolavel";
 import { FonteRodape } from "@/components/fonte-rodape";
-import type { DestinoEmendaItem, DestinoEmendas } from "@/lib/api";
-import { formatarData, formatarReais } from "@/lib/formato";
-import { LinkExterno } from "@/components/link-externo";
+import { AoAbrir } from "@/components/painel/ao-abrir";
+import type { DestinoEmendas } from "@/lib/api";
+import { formatarReais } from "@/lib/formato";
 import { TermoOficial } from "@/components/termo-oficial";
-
-const TIPO: Record<string, string> = {
-  convenio: "Convênio",
-  especial: "Transferência especial",
-};
 
 export function DestinoEmendasSecao({ dados }: { dados: DestinoEmendas }) {
   const convenios = dados.por_situacao.filter((s) => s.tipo === "convenio");
@@ -70,17 +65,10 @@ export function DestinoEmendasSecao({ dados }: { dados: DestinoEmendas }) {
         convênio inteiro.
       </p>
 
-      <details className="painel">
-        <summary className="cursor-pointer font-medium">
-          Ver os {dados.itens.length}
-          {dados.quantidade > dados.itens.length ? " maiores" : ""} convênios e transferências
-        </summary>
-        <ul className="mt-3 flex flex-col gap-4">
-          {dados.itens.map((i) => (
-            <Item key={`${i.tipo}-${i.identificador}-${i.emenda_codigo}`} item={i} />
-          ))}
-        </ul>
-      </details>
+      <AoAbrir
+        resumo={`Ver os ${dados.itens.length}${dados.quantidade > dados.itens.length ? " maiores" : ""} convênios e transferências`}
+        lista={{ tipo: "destinos", itens: dados.itens }}
+      />
 
       <FonteRodape
         fonte={dados.fonte_nome}
@@ -133,53 +121,5 @@ function TabelaSituacoes({
       </tbody>
     </table>
     </TabelaRolavel>
-  );
-}
-
-function Item({ item }: { item: DestinoEmendaItem }) {
-  const vigencia =
-    item.inicio_vigencia && item.fim_vigencia
-      ? `${formatarData(item.inicio_vigencia)} a ${formatarData(item.fim_vigencia)}`
-      : null;
-  return (
-    <li className="flex flex-col gap-1 border-t pt-3 text-sm">
-      <p className="font-medium">
-        {item.beneficiario ?? (item.nome_omitido ? "MEI (nome omitido por conter CPF)" : "Beneficiário não informado")}
-        {item.uf && <span className="font-normal text-muted-foreground"> · {item.uf}</span>}
-        {!item.beneficiario && item.nome_omitido && item.beneficiario_cnpj && (
-          <span className="block text-sm font-normal text-muted-foreground tabular-nums">
-            CNPJ {item.beneficiario_cnpj}
-          </span>
-        )}
-      </p>
-      {item.objeto && <p>{item.objeto}</p>}
-      <p className="text-muted-foreground">
-        {TIPO[item.tipo] ?? item.tipo} {item.identificador} · emenda {item.emenda_codigo}
-        {item.orgao_concedente && <> · {item.orgao_concedente}</>}
-      </p>
-      <p>
-        Situação: <strong className="font-medium">{item.situacao ?? "não informada"}</strong>
-        {item.relatorio_gestao && <> · relatório de gestão: {item.relatorio_gestao.toLowerCase()}</>}
-      </p>
-      <p className="tabular-nums">
-        {item.valor_total !== null && <>Valor previsto {formatarReais(item.valor_total)}</>}
-        {item.valor_repassado !== null && (
-          <>
-            {" "}
-            · {item.tipo === "especial" ? "empenhado" : "liberado"}{" "}
-            {formatarReais(item.valor_repassado)}
-          </>
-        )}
-        {vigencia && <> · vigência {vigencia}</>}
-      </p>
-      <LinkExterno
-        href={item.fonte_url}
-        className="w-fit underline underline-offset-2"
-      >
-        {item.tipo === "especial"
-          ? "Ver o registro oficial (TransfereGov)"
-          : "Consultar o convênio no Portal da Transparência"}
-      </LinkExterno>
-    </li>
   );
 }

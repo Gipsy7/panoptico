@@ -1,8 +1,6 @@
-import Link from "next/link";
-
-import { Iniciais } from "@/components/eleitos-secao";
 import { FonteRodape } from "@/components/fonte-rodape";
-import { ListaResumida } from "@/components/painel/lista-resumida";
+import { Iniciais } from "@/components/linha-pessoa";
+import { ListaPessoas } from "@/components/painel/lista-pessoas";
 import { type Camara, type VereadorItem, urlFotoTse } from "@/lib/api";
 
 /** Quem está no cargo hoje, segundo a própria casa (SAPL): câmara municipal ou assembleia. */
@@ -31,38 +29,32 @@ export function CamaraSecao({
           publica: inclui suplentes que assumiram e o partido atual de cada um.
         </p>
       </div>
-      <ListaResumida
+      <ListaPessoas
         limite={limite}
-        itens={dados.itens.map((v) => (
-          <li key={v.id} className="border-b border-border">
-            <Link
-              href={`/${casa === "camara" ? "vereador" : "deputado-estadual"}/${v.id}`}
-              className="group flex items-center gap-4 py-3 transition-colors duration-300 hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-            >
-              <FotoVereador vereador={v} decorativa />
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold">{v.nome}</p>
-                <p className="text-sm text-muted-foreground">
-                  {[v.partido, v.titular ? null : "suplente"].filter(Boolean).join(" · ")}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {[
-                    `${v.projetos} ${v.projetos === 1 ? "projeto" : "projetos"}`,
-                    `${v.proposicoes} proposições`,
-                    v.sessoes ? `em ${v.presencas ?? 0} de ${v.sessoes} sessões` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}{" "}
-                  (ano atual e anterior)
-                </p>
-              </div>
-            </Link>
-          </li>
-        ))}
+        pessoas={dados.itens.map((v) => ({
+          id: v.id,
+          href: `/${casa === "camara" ? "vereador" : "deputado-estadual"}/${v.id}`,
+          nome: v.nome,
+          foto: fotoDe(v),
+          linhas: [
+            [v.partido, v.titular ? null : "suplente"].filter(Boolean).join(" · "),
+            `${[
+              `${v.projetos} ${v.projetos === 1 ? "projeto" : "projetos"}`,
+              `${v.proposicoes} proposições`,
+              v.sessoes ? `em ${v.presencas ?? 0} de ${v.sessoes} sessões` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")} (ano atual e anterior)`,
+          ].filter(Boolean),
+        }))}
       />
       <FonteRodape fonte={dados.fonte_nome} url={dados.fonte_url} atualizadoEm={dados.atualizado_em} />
     </section>
   );
+}
+
+function fotoDe(v: VereadorItem): string | null {
+  return v.foto_tse && v.candidatura_id ? urlFotoTse(v.candidatura_id) : v.foto_url;
 }
 
 export function FotoVereador({
@@ -75,8 +67,7 @@ export function FotoVereador({
   /** Com o nome escrito ao lado, dentro do mesmo link: alt vazio. */
   decorativa?: boolean;
 }) {
-  const src =
-    vereador.foto_tse && vereador.candidatura_id ? urlFotoTse(vereador.candidatura_id) : vereador.foto_url;
+  const src = fotoDe(vereador);
   if (!src) return <Iniciais nome={vereador.nome} tamanho={tamanho} />;
   const altura = Math.round((tamanho * 4) / 3);
   return (

@@ -41,6 +41,13 @@ export default function PrivacidadePage() {
         qualquer site.
       </Secao>
 
+      <Secao titulo="O vídeo da página inicial">
+        O vídeo sobre o projeto fica no YouTube, do Google. Nada é enviado ao YouTube enquanto você não tocar em
+        &ldquo;Assistir ao vídeo&rdquo;. Ao tocar, o seu navegador se conecta ao YouTube, que recebe dados técnicos
+        do acesso (como o endereço IP) e pode guardar dados no seu aparelho, pelas regras dele. Usamos o modo de
+        privacidade reforçada do YouTube (youtube-nocookie.com).
+      </Secao>
+
       <Secao titulo="O que fica guardado no seu aparelho">
         Em cada perfil de parlamentar, o seu navegador guarda a data da sua última visita e os
         números que apareciam na tela, só para marcar o que mudou quando você voltar. Isso fica

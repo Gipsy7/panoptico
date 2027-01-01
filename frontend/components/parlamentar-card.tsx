@@ -1,32 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ViewTransition } from "react";
 
 import type { ParlamentarResumo } from "@/lib/api";
-
-export function ParlamentarCard({
-  parlamentar,
-  destaque,
-}: {
-  parlamentar: ParlamentarResumo;
-  destaque?: string;
-}) {
-  return (
-    <Link
-      href={`/parlamentar/${parlamentar.id}`}
-      className="group flex items-center gap-4 py-3 transition-colors duration-300 hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-    >
-      <Foto parlamentar={parlamentar} largura={56} decorativa />
-      <div className="min-w-0">
-        <p className="truncate text-base font-semibold">{parlamentar.nome_parlamentar}</p>
-        <p className="text-sm text-muted-foreground">
-          {[parlamentar.partido, parlamentar.uf].filter(Boolean).join(" · ")}
-        </p>
-        {destaque && <p className="text-sm font-medium text-bronze-texto">{destaque}</p>}
-      </div>
-    </Link>
-  );
-}
 
 export function Foto({
   parlamentar,
@@ -34,7 +9,7 @@ export function Foto({
   prioridade = false,
   decorativa = false,
 }: {
-  parlamentar: ParlamentarResumo;
+  parlamentar: Pick<ParlamentarResumo, "id" | "nome_parlamentar" | "foto_url">;
   largura: number;
   prioridade?: boolean;
   /** Com o nome escrito ao lado, dentro do mesmo link ou botão: alt vazio, para não repetir. */

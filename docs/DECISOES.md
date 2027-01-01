@@ -40,6 +40,7 @@
 - [2027-01-01: virada do ano: posse na data de cada cargo e ano padrão com dados](#2027-01-01-virada-do-ano-posse-na-data-de-cada-cargo-e-ano-padrão-com-dados)
 - [2027-01-01: avisos no celular ligados na produção](#2027-01-01-avisos-no-celular-ligados-na-produção)
 - [2027-01-01: páginas da cidade e de representantes sem esperar a consulta mais lenta](#2027-01-01-páginas-da-cidade-e-de-representantes-sem-esperar-a-consulta-mais-lenta)
+- [2027-01-01: vídeo na home, perguntas em todos os perfis e páginas mais leves](#2027-01-01-vídeo-na-home-perguntas-em-todos-os-perfis-e-páginas-mais-leves)
 - [2026-11-07: quanto custa o mandato (Frente 6)](#2026-11-07-quanto-custa-o-mandato-frente-6)
 - [2026-11-07: custo da câmara por morador e a média do estado (Frente 6)](#2026-11-07-custo-da-câmara-por-morador-e-a-média-do-estado-frente-6)
 - [2026-10-29: medidas provisórias e vetos do Presidente](#2026-10-29-medidas-provisórias-e-vetos-do-presidente)
@@ -2345,3 +2346,24 @@ Avaliadores da OBVC notaram demora. Medido na produção, como num celular em 4G
 - **API:** `--timeout-worker-healthcheck 30` na produção. Com os 5 s padrão, um processo ocupado durante a montagem de uma versão foi morto e um pedido deu 502.
 - **Custo aceito:** um dado do estado pode aparecer até 30 min mais velho que antes.
 - **Fica para depois:** o peso do HTML das cidades grandes (1 a 2 MB antes da compressão, mais da metade dados repetidos para o React) e aquecer o cache das maiores cidades após cada carga.
+
+## 2027-01-01: vídeo na home, perguntas em todos os perfis e páginas mais leves
+
+**Vídeo.** O vídeo de 1 minuto sobre o projeto entra na home, logo abaixo do primeiro bloco (`components/video-projeto.tsx`). A capa é arquivo do próprio site; o YouTube (youtube-nocookie.com) só é chamado quando a pessoa toca em assistir. Assim a página não pesa mais e quem não assiste não se conecta ao Google. A página de privacidade explica.
+
+**Perguntas nos outros perfis.** O formato do perfil federal chega a quem só tinha os cartões.
+
+- **Vereador e deputado estadual** (`components/perfil/perguntas-locais.tsx`): as mesmas cinco perguntas. O que a casa não publica aparece escrito na resposta ("A câmara não publica o voto de cada parlamentar"), sem deixar o bloco de fora.
+- **Eleito, prefeito, governador e presidente** (`components/perfil/perguntas-eleito.tsx`): de duas a seis perguntas, conforme o que existe (dinheiro do governo, medidas e vetos, compromissos, o que declarou à Justiça Eleitoral, quem é, punição registrada). Não há "Como vota?", porque estes perfis não têm voto publicado.
+- Nenhuma seção nem explicação saiu. "Este perfil tem N de M dados" segue como seção em "Quem é?", como no federal. O bloco de punições é um só para todos (`pergunta-punicoes.tsx`).
+
+**Peso das páginas.** Listas longas que nascem fechadas iam inteiras no HTML e de novo nos dados do React. Agora a página leva só os dados, e as linhas são montadas ao abrir (`components/painel/ao-abrir.tsx`).
+
+| Página (antes da compressão) | Antes | Depois |
+|---|---|---|
+| `/representantes` de São Paulo | 1.047 KB | 378 KB |
+| `/cidade` de São Paulo | 1.961 KB | 1.188 KB |
+| `/parlamentar/538` | 1.181 KB | 862 KB |
+
+- **Custo aceito:** sem JavaScript, essas listas não abrem; os primeiros itens, os totais e o link da fonte continuam na página.
+- **Use `AoAbrir`** para lista fechada com dezenas de itens; lista curta continua em `<details>` comum.

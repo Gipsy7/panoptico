@@ -5,10 +5,11 @@ import type { AbaDetalhe } from "@/components/painel/abas-detalhe";
 import { BarraComparacao, formatarNumero } from "@/components/painel/barra-comparacao";
 import { CopiarResumo } from "@/components/perfil/copiar-resumo";
 import { LinhaNovidades, NovidadesProvider } from "@/components/perfil/novidades-perfil";
-import { NumeroMandato, PerguntaMandato } from "@/components/perfil/perguntas-mandato";
+import { PerguntaPunicoes } from "@/components/perfil/pergunta-punicoes";
+import { NumeroMandato, PerguntaMandato, secoesDaAba } from "@/components/perfil/perguntas-mandato";
 import { TermoOficial } from "@/components/termo-oficial";
 import type { Casa, CandidaturaTse, Gastos, Presenca, Projetos, Sancoes, Votos } from "@/lib/api";
-import { CASA_CURTA, formatarData, formatarGastos, formatarReaisCompacto } from "@/lib/formato";
+import { CASA_CURTA, formatarGastos, formatarReaisCompacto } from "@/lib/formato";
 import type { Valores } from "@/lib/novidades-perfil";
 import { gerarFrases } from "@/lib/resumo-frases";
 
@@ -29,6 +30,7 @@ export function ResumoPerfil({
   subsidio,
   abas,
   explicacoes,
+  temPessoa,
 }: {
   nome: string;
   casa: Casa;
@@ -41,14 +43,15 @@ export function ResumoPerfil({
   subsidio: number;
   abas: AbaDetalhe[];
   /** Explicações (<Pergunta>) que entram em cada bloco, por assunto. */
-  explicacoes: { votacoes?: ReactNode; justica?: ReactNode };
+  explicacoes: { votacoes?: ReactNode };
+  /** Há pessoa ligada ao perfil: a explicação dos cadastros da CGU e do TCU aparece. */
+  temPessoa: boolean;
 }) {
   const daCasa = `${casa === "camara" ? "da" : "do"} ${CASA_CURTA[casa]}`;
   const media = `Média ${daCasa}`;
   const governo = votos?.governo && votos.governo.total > 0 ? votos.governo : null;
   const comVotacoes = presenca && presenca.total_votacoes > 0 ? presenca : undefined;
-  const secoes = (id: string) =>
-    (abas.find((a) => a.id === id)?.secoes ?? []).filter((s) => s.conteudo).map((s) => ({ id: s.id, titulo: s.titulo }));
+  const secoes = (id: string) => secoesDaAba(abas, id);
 
   const frases = gerarFrases({
     presenca,
@@ -214,25 +217,7 @@ export function ResumoPerfil({
           secoes={secoes("ficha")}
         />
 
-        {(sancoes || secoes("justica").length > 0) && (
-          <PerguntaMandato
-            id="justica"
-            tema="seguranca"
-            pergunta="Tem punição registrada?"
-            resposta={
-              !sancoes
-                ? "Não deu para consultar agora"
-                : sancoes.itens.length === 0
-                  ? "Nenhum registro nos cadastros consultados"
-                  : `${sancoes.itens.length} ${sancoes.itens.length === 1 ? "registro" : "registros"} nos cadastros consultados`
-            }
-            media={sancoes?.atualizado_em ? `Consulta de ${formatarData(sancoes.atualizado_em)}` : undefined}
-            novidades={["sancoes"]}
-            secoes={secoes("justica")}
-          >
-            {explicacoes.justica}
-          </PerguntaMandato>
-        )}
+        <PerguntaPunicoes sancoes={sancoes} secoes={secoes("justica")} comExplicacao={temPessoa} />
 
         {fontes.length > 0 && <FonteRodape fonte={fontes.join(", ")} atualizadoEm={atualizadoEm} />}
         {frases.length >= 2 && (

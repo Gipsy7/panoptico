@@ -1,30 +1,10 @@
 import { EntradaItem } from "@/components/avisar-erro/entradas";
-import { CartaoNumero, GradeCartoes } from "@/components/painel/cartao-numero";
 import { FonteRodape } from "@/components/fonte-rodape";
 import { PorQueFalta } from "@/components/por-que-falta";
 import type { Checklist } from "@/lib/checklist-perfil";
 
-/** Id da seção na aba Ficha; o cartão abre a gaveta `#ver-checklist`. */
+/** Id da seção, listada em "Quem é?" e aberta na gaveta `#ver-checklist`. */
 export const DESTINO_CHECKLIST = "checklist";
-
-/** Cartão "Este perfil tem N de M dados", logo abaixo dos números principais. */
-export function CartaoChecklist({ checklist }: { checklist: Checklist }) {
-  if (checklist.total === 0) return null;
-  return (
-    <div>
-    <GradeCartoes rotulo="Dados que este perfil tem">
-      <CartaoNumero
-        destino={DESTINO_CHECKLIST}
-        rotulo="Este perfil tem"
-        valor={String(checklist.tem)}
-        complemento={`de ${checklist.total} dados`}
-        apoio="Ver o que está e o que não está"
-        largo
-      />
-    </GradeCartoes>
-    </div>
-  );
-}
 
 /**
  * "O que está e o que não está neste perfil": cada dado com a fonte (quando há) ou o motivo

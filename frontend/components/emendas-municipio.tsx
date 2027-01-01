@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { BarraValor, type ValorLinha } from "@/components/barra-valor";
 import { EmendasEstaduaisCidade } from "@/components/emendas-estaduais";
 import { FonteRodape } from "@/components/fonte-rodape";
+import { AoAbrir } from "@/components/painel/ao-abrir";
 import type { EmendasMunicipio } from "@/lib/api";
 import { formatarReais, MESES } from "@/lib/formato";
 import { hrefFornecedor } from "@/lib/fornecedor";
@@ -109,7 +111,7 @@ export function EmendasMunicipioSecao({ dados }: { dados: EmendasMunicipio }) {
               <h3 className="font-medium">Por tipo de emenda</h3>
               <ul className="flex flex-col gap-3">
                 {tipos.map((t) => (
-                  <Barra
+                  <BarraValor
                     key={t.tipo}
                     rotulo={t.rotulo}
                     detalhe={t.rotulo_oficial}
@@ -154,20 +156,14 @@ export function EmendasMunicipioSecao({ dados }: { dados: EmendasMunicipio }) {
               </h3>
               <ul className="flex flex-col gap-3">
                 {top.map((x) => (
-                  <BarraAutor key={x.chave} x={x} maior={maior} />
+                  <BarraValor key={x.chave} {...linhaDoAutor(x)} maior={maior} />
                 ))}
               </ul>
               {resto.length > 0 && (
-                <details className="painel">
-                  <summary className="cursor-pointer font-medium">
-                    Ver todos os {autores.length} (mais {resto.length})
-                  </summary>
-                  <ul className="mt-3 flex flex-col gap-3">
-                    {resto.map((x) => (
-                      <BarraAutor key={x.chave} x={x} maior={maior} />
-                    ))}
-                  </ul>
-                </details>
+                <AoAbrir
+                  resumo={`Ver todos os ${autores.length} (mais ${resto.length})`}
+                  lista={{ tipo: "valores", itens: resto.map(linhaDoAutor), maior }}
+                />
               )}
               {semId && (
                 <p className="painel flex flex-col gap-1 text-sm">
@@ -199,7 +195,7 @@ export function EmendasMunicipioSecao({ dados }: { dados: EmendasMunicipio }) {
               </summary>
               <ul className="mt-3 flex flex-col gap-3">
                 {dados.outros_autores.map((a) => (
-                  <Barra key={a.autor_nome} rotulo={a.autor_nome} valor={a.total} maior={maior} />
+                  <BarraValor key={a.autor_nome} rotulo={a.autor_nome} valor={a.total} maior={maior} />
                 ))}
               </ul>
             </details>
@@ -213,7 +209,7 @@ export function EmendasMunicipioSecao({ dados }: { dados: EmendasMunicipio }) {
               </p>
               <ul className="flex flex-col gap-3">
                 {colegiados.map((c) => (
-                  <Barra
+                  <BarraValor
                     key={`${c.tipo}-${c.autor_nome}`}
                     rotulo={nomeProprio(c.autor_nome)}
                     detalhe={c.rotulo}
@@ -307,7 +303,7 @@ export function EmendasMunicipioSecao({ dados }: { dados: EmendasMunicipio }) {
               <summary className="cursor-pointer font-medium">Para quais áreas</summary>
               <ul className="mt-3 flex flex-col gap-3">
                 {dados.por_area.map((a) => (
-                  <Barra
+                  <BarraValor
                     key={a.area}
                     rotulo={a.area}
                     detalhe={`${a.percentual.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}
@@ -417,9 +413,9 @@ type AutorLinha = {
   semMandato: boolean;
 };
 
-function BarraAutor({ x, maior }: { x: AutorLinha; maior: number }) {
+function linhaDoAutor(x: AutorLinha): ValorLinha {
   const detalhe = [x.detalhe, x.semMandato ? "sem mandato atual" : null].filter(Boolean).join(" · ");
-  return <Barra href={x.href} rotulo={x.rotulo} detalhe={detalhe || undefined} valor={x.total} maior={maior} />;
+  return { href: x.href, rotulo: x.rotulo, detalhe: detalhe || undefined, valor: x.total };
 }
 
 function periodoMes(ini: number | null, fim: number | null) {
@@ -440,46 +436,4 @@ function nomeProprio(nome: string) {
     .toLowerCase()
     .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, letra: string) => sep + letra.toUpperCase())
     .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, (p) => p.toLowerCase());
-}
-
-function Barra({
-  rotulo,
-  detalhe,
-  valor,
-  maior,
-  href,
-  nota,
-}: {
-  rotulo: string;
-  detalhe?: string;
-  valor: number;
-  maior: number;
-  href?: string;
-  nota?: string;
-}) {
-  const largura = maior > 0 ? Math.min(100, Math.max(1, (valor / maior) * 100)) : 0;
-  return (
-    <li className="group flex flex-col gap-1" title={`${rotulo}: ${formatarReais(valor)}`}>
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="min-w-0">
-          {href ? (
-            <Link href={href} className="font-medium underline-offset-2 hover:underline">
-              {rotulo}
-            </Link>
-          ) : (
-            <span className="font-medium">{rotulo}</span>
-          )}
-          {detalhe && <span className="ml-1 text-sm text-muted-foreground">{detalhe}</span>}
-        </span>
-        <span className="shrink-0 font-medium tabular-nums">{formatarReais(valor, true)}</span>
-      </div>
-      {nota && <p className="text-sm text-muted-foreground">{nota}</p>}
-      <div className="h-2 w-full rounded-[1px] bg-muted" aria-hidden>
-        <div
-          className="h-2 rounded-[1px] bg-chart-1 transition-opacity group-hover:opacity-80"
-          style={{ width: `${largura}%` }}
-        />
-      </div>
-    </li>
-  );
 }

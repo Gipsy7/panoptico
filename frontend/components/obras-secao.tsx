@@ -1,6 +1,8 @@
 import { FonteRodape } from "@/components/fonte-rodape";
+import { LinhaObra, type ObraLinha } from "@/components/linha-obra";
+import { AoAbrir } from "@/components/painel/ao-abrir";
 import type { ObrasMunicipio } from "@/lib/api";
-import { formatarData, formatarReaisCompacto } from "@/lib/formato";
+import { formatarReaisCompacto } from "@/lib/formato";
 
 /**
  * Obras federais da cidade (Obrasgov.br): quantas em cada situação, como o órgão registra, e a
@@ -10,34 +12,17 @@ import { formatarData, formatarReaisCompacto } from "@/lib/formato";
 
 const VISIVEIS = 12;
 
-function Linha({ o }: { o: ObrasMunicipio["itens"][number] }) {
-  return (
-    <li className="flex flex-col gap-1 border-t border-border py-3">
-      <a href={o.url} target="_blank" rel="noopener" className="font-medium underline-offset-4 hover:underline">
-        {o.nome}
-      </a>
-      <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-        {o.situacao && <span className="font-medium text-foreground">{o.situacao}</span>}
-        {o.valor_previsto != null && o.valor_previsto > 0 && <span>{formatarReaisCompacto(o.valor_previsto)} previstos</span>}
-        {o.data_final_prevista && <span>fim previsto: {formatarData(o.data_final_prevista)}</span>}
-        {o.tipo && <span>{o.tipo}</span>}
-      </p>
-      {o.percentual_execucao != null && (
-        <div className="flex items-center gap-2 text-sm">
-          <div aria-hidden className="h-1.5 w-full max-w-60 rounded-[1px] bg-muted">
-            <div
-              className="h-1.5 rounded-[1px]"
-              style={{ width: `${Math.min(100, Math.max(0, o.percentual_execucao))}%`, background: "var(--tema-obras)" }}
-            />
-          </div>
-          <span className="shrink-0 tabular-nums">
-            {o.percentual_execucao.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% executado
-          </span>
-        </div>
-      )}
-      {o.executor && <p className="text-xs text-muted-foreground">Quem executa: {o.executor}</p>}
-    </li>
-  );
+function linha(o: ObrasMunicipio["itens"][number]): ObraLinha {
+  return {
+    nome: o.nome,
+    url: o.url,
+    situacao: o.situacao,
+    valor: o.valor_previsto,
+    fim: o.data_final_prevista,
+    tipo: o.tipo,
+    executado: o.percentual_execucao,
+    executor: o.executor,
+  };
 }
 
 /** Resumo do topo (aba Obras de "Por dentro da cidade"): contagem por situação. */
@@ -85,18 +70,16 @@ export function ObrasSecao({ dados, municipio }: { dados: ObrasMunicipio; munici
       </div>
       <ul className="flex flex-col">
         {primeiras.map((o) => (
-          <Linha key={o.id_unico} o={o} />
+          <LinhaObra key={o.id_unico} o={linha(o)} />
         ))}
       </ul>
       {resto.length > 0 && (
-        <details>
-          <summary className="botao-linha cursor-pointer">Ver as outras {resto.length.toLocaleString("pt-BR")}</summary>
-          <ul className="mt-2 flex flex-col">
-            {resto.map((o) => (
-              <Linha key={o.id_unico} o={o} />
-            ))}
-          </ul>
-        </details>
+        <AoAbrir
+          resumo={`Ver as outras ${resto.length.toLocaleString("pt-BR")}`}
+          classe=""
+          classeResumo="botao-linha cursor-pointer"
+          lista={{ tipo: "obras", itens: resto.map(linha) }}
+        />
       )}
       {dados.total > dados.itens.length && (
         <p className="text-sm text-muted-foreground">

@@ -23,7 +23,7 @@ import { chaveAlvo } from "@/lib/avisos";
 import { FonteRodape } from "@/components/fonte-rodape";
 import { SeloEleitoFuturo } from "@/components/eleito-futuro";
 import { CarreiraSecao } from "@/components/carreira-secao";
-import { SancoesSecao, TEXTO_REGISTRO } from "@/components/sancoes-secao";
+import { SancoesSecao } from "@/components/sancoes-secao";
 import { ServicoFederalSecao } from "@/components/servico-federal-secao";
 import { CandidaturaSecao } from "@/components/candidatura-secao";
 import { QuemESecao } from "@/components/dados-pessoais";
@@ -358,7 +358,6 @@ async function Perfil({
     nome: p.nome_parlamentar,
     presenca: presenca.ok ? presenca.dados : undefined,
     votos: votos.ok ? comNumerosDeTodas(votos.dados) : undefined,
-    temSancoes: pessoaId !== null,
   });
 
   const acoes = (
@@ -461,6 +460,7 @@ async function Perfil({
               subsidio={p.remuneracao.subsidio_mensal}
               abas={abas}
               explicacoes={explicacoes}
+              temPessoa={pessoaId !== null}
             />
             {explicacoes.media}
             <div className="flex flex-col gap-3 lg:hidden">{acoes}</div>
@@ -530,13 +530,11 @@ function montarExplicacoes({
   nome,
   presenca,
   votos,
-  temSancoes,
 }: {
   casa: Casa;
   nome: string;
   presenca?: Presenca;
   votos?: Votos;
-  temSancoes: boolean;
 }) {
   const colegas = casa === "camara" ? "deputados" : "senadores";
   const umColega = casa === "camara" ? "deputado" : "senador";
@@ -617,26 +615,6 @@ function montarExplicacoes({
       )}
       </>
     ),
-    justica: temSancoes && (
-        <Pergunta
-          leve
-          id="entender-registro"
-          pergunta="O que é um registro na CGU e no TCU?"
-          resposta="Uma punição ou decisão que um órgão público registrou"
-        >
-          <p>
-            A Controladoria-Geral da União (CGU) mantém os cadastros de quem foi punido por órgãos públicos{" "}
-            <span className="text-muted-foreground">(CEIS, CNEP e CEAF)</span>. O Tribunal de Contas da União (TCU)
-            publica quem teve as contas julgadas irregulares ou foi proibido de exercer cargo público.
-          </p>
-          <p>{TEXTO_REGISTRO}</p>
-          <p>
-            <a href="#ver-sancoes" className="alvo-link underline underline-offset-2">
-              Ver os registros desta pessoa
-            </a>
-          </p>
-        </Pergunta>
-      ),
     media: (
       <Pergunta
         id="entender-media"

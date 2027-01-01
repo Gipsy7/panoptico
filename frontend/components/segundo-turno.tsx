@@ -7,7 +7,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Iniciais } from "@/components/eleitos-secao";
+import { Iniciais } from "@/components/linha-pessoa";
 import { FonteRodape } from "@/components/fonte-rodape";
 import { type CandidatoSegundoTurno, type DisputaSegundoTurno, type SegundoTurno, legendaFoto, urlFotoDe } from "@/lib/api";
 import { formatarData, formatarReais, formatarReaisCompacto } from "@/lib/formato";

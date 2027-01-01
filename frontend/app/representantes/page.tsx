@@ -19,13 +19,12 @@ import { CanaisSecao } from "@/components/canais-secao";
 import { EleitosSecao } from "@/components/eleitos-secao";
 import { EleitosFuturosSecao } from "@/components/eleito-futuro";
 import { ExecutivoSecao } from "@/components/executivo-secao";
-import { ParlamentarCard } from "@/components/parlamentar-card";
 import { Suspense } from "react";
 import { BancadaDoPredio, CadeirasDoPredio } from "@/components/casa/blocos-predio";
 import { PrediosRepresentantes, type PredioDados, type PessoaPredio } from "@/components/predios-representantes";
 import { AbasDetalhe, type AbaDetalhe } from "@/components/painel/abas-detalhe";
 import { CartaoNumero, GradeCartoes } from "@/components/painel/cartao-numero";
-import { ListaResumida } from "@/components/painel/lista-resumida";
+import { ListaPessoas } from "@/components/painel/lista-pessoas";
 import {
   type Camara,
   type Chapa,
@@ -631,13 +630,17 @@ function Secao({
       {parlamentares.length === 0 ? (
         <p className="text-muted-foreground">Nenhum dado carregado ainda.</p>
       ) : (
-        <ListaResumida
+        <ListaPessoas
           limite={limite}
-          itens={parlamentares.map((p) => (
-            <li key={p.id} className="border-b border-border">
-              <ParlamentarCard parlamentar={p} destaque={destaque(p.id)} />
-            </li>
-          ))}
+          pessoas={parlamentares.map((p) => ({
+            id: p.id,
+            href: `/parlamentar/${p.id}`,
+            nome: p.nome_parlamentar,
+            foto: p.foto_url,
+            retrato: "federal",
+            linhas: [[p.partido, p.uf].filter(Boolean).join(" · ")],
+            destaque: destaque(p.id),
+          }))}
         />
       )}
     </section>

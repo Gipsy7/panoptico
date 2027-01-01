@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { AbaDetalhe } from "@/components/painel/abas-detalhe";
 import type { Tema } from "@/components/painel/cartao-numero";
 import { ListaSecoes } from "@/components/perfil/lista-secoes";
 import { PontinhoNovo } from "@/components/perfil/novidades-perfil";
@@ -67,4 +68,11 @@ export function NumeroMandato({ rotulo, valor, children }: { rotulo: ReactNode; 
       {children}
     </div>
   );
+}
+
+/** As seções de uma aba do <AbasDetalhe> que têm conteúdo, para a lista de links do bloco. */
+export function secoesDaAba(abas: AbaDetalhe[], id: string): { id: string; titulo: string }[] {
+  return (abas.find((a) => a.id === id)?.secoes ?? [])
+    .filter((s) => s.conteudo)
+    .map((s) => ({ id: s.id, titulo: s.titulo }));
 }

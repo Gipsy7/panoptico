@@ -1,6 +1,7 @@
-import Link from "next/link";
-
 import { FonteRodape } from "@/components/fonte-rodape";
+import type { PessoaLinha } from "@/components/linha-pessoa";
+import { AoAbrir } from "@/components/painel/ao-abrir";
+import { ListaPessoas } from "@/components/painel/lista-pessoas";
 import type { EleitoFuturo, EleitosFuturos } from "@/lib/api";
 import { formatarData, formatarPosse } from "@/lib/formato";
 import { LinkExterno } from "@/components/link-externo";
@@ -58,45 +59,26 @@ export function SeloEleitoFuturo({ eleito, atualizadoEm }: { eleito: EleitoFutur
   );
 }
 
-function Lista({ itens }: { itens: EleitoFuturo[] }) {
-  return (
-    <ul className="grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
-      {itens.map((e) => (
-        <li key={e.id} className="border-b border-border">
-          <Link
-            href={e.perfil}
-            className="flex flex-col py-3 transition-colors duration-300 hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-          >
-            <span className="truncate text-base font-semibold">{e.nome_urna}</span>
-            <span className="text-sm text-muted-foreground">
-              {[e.partido, e.uf].filter(Boolean).join(" · ")}
-              {e.vice && <> · vice: {e.vice}</>}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {e.segundo_turno
-                ? `Disputa o 2º turno${e.data_segundo_turno ? ` em ${formatarData(e.data_segundo_turno)}` : ""}`
-                : e.situacao}
-              {e.ja_no_cargo && " · segue no mandato de hoje até a posse"}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+function linhaDoEleito(e: EleitoFuturo): PessoaLinha {
+  return {
+    id: e.id,
+    href: e.perfil,
+    nome: e.nome_urna,
+    retrato: "sem",
+    linhas: [
+      [e.partido, e.uf, e.vice && `vice: ${e.vice}`].filter(Boolean).join(" · "),
+      (e.segundo_turno
+        ? `Disputa o 2º turno${e.data_segundo_turno ? ` em ${formatarData(e.data_segundo_turno)}` : ""}`
+        : (e.situacao ?? "")) + (e.ja_no_cargo ? " · segue no mandato de hoje até a posse" : ""),
+    ].filter(Boolean),
+  };
 }
 
 function Grupo({ titulo, itens, recolher = false }: { titulo: string; itens: EleitoFuturo[]; recolher?: boolean }) {
   if (itens.length === 0) return null;
   if (recolher) {
     return (
-      <details className="painel">
-        <summary className="cursor-pointer font-medium">
-          {titulo} ({itens.length})
-        </summary>
-        <div className="mt-3">
-          <Lista itens={itens} />
-        </div>
-      </details>
+<AoAbrir resumo={`${titulo} (${itens.length})`} lista={{ tipo: "pessoas", itens: itens.map(linhaDoEleito) }} />
     );
   }
   return (
@@ -104,7 +86,7 @@ function Grupo({ titulo, itens, recolher = false }: { titulo: string; itens: Ele
       <h3 className="text-lg font-medium">
         {titulo} <span className="text-muted-foreground">({itens.length})</span>
       </h3>
-      <Lista itens={itens} />
+      <ListaPessoas pessoas={itens.map(linhaDoEleito)} />
     </div>
   );
 }
