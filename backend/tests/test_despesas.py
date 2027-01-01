@@ -2,6 +2,7 @@ import io
 import zipfile
 from decimal import Decimal
 
+import pytest
 from sqlalchemy import func, select
 
 from app.models import Despesa, Parlamentar, ResumoParlamentar
@@ -20,7 +21,9 @@ CABECALHO = (
 )
 
 
-def _linha(ide: str, descricao: str, valor: str, mes: int, doc: str) -> str:
+def _linha(
+    ide: str, descricao: str, valor: str, mes: int, doc: str, documento: str | None = None
+) -> str:
     campos = [""] * 32
     campos[2], campos[9], campos[12], campos[19], campos[20] = (
         ide,
@@ -29,6 +32,7 @@ def _linha(ide: str, descricao: str, valor: str, mes: int, doc: str) -> str:
         valor,
         str(mes),
     )
+    campos[17] = valor if documento is None else documento
     campos[16], campos[30] = "2026-01-08T00:00:00", doc
     campos[31] = f"https://www.camara.leg.br/doc/{doc}.pdf"
     return ";".join(campos)
@@ -62,6 +66,44 @@ def test_normalizar_ceap_camara_ignora_liderancas():
     assert [r["valor"] for r in registros] == [Decimal("100.50"), Decimal("-20")]
     assert registros[0]["categoria"] == "Telefonia"
     assert registros[0]["id_externo_parlamentar"] == "204379"
+
+
+def test_ceap_sinal_vem_do_documento_e_uuid_fica_sem_id():
+    """Arquivo da Câmara desde 22/12/2026: líquido com sinal trocado e UUID nas passagens."""
+    uuid = "843FC296-5884-4910-8892-9654929853A8"
+    registros = despesas_camara.normalizar(
+        _zip_ceap(
+            _linha("1", "TELEFONIA", "-100.0", 1, "10", documento="100.0"),
+            _linha("1", "TELEFONIA", "-8060.01", 1, "11", documento="10000.0"),  # glosa
+            _linha("1", "PASSAGEM AÉREA - SIGEPA", "1007.14", 1, uuid, documento="1007.14"),
+            _linha("1", "PASSAGEM AÉREA - SIGEPA", "-1899.39", 1, uuid, documento="-1899.39"),
+            _linha("1", "TELEFONIA", "0.0", 1, "12", documento="77.0"),  # restituída
+        )
+    )
+    assert [r["valor"] for r in registros] == [
+        Decimal(v) for v in ("100.0", "8060.01", "1007.14", "-1899.39", "0.0")
+    ]
+    assert [r["id_externo"] for r in registros] == ["10", "11", None, None, "12"]
+
+
+def test_recarregar_despesas_recusa_arquivo_com_defeito(session, monkeypatch):
+    _popular(session)
+    monkeypatch.setattr(comum, "MINIMO_PARA_CONFERIR", 10)
+    p = session.scalars(select(Parlamentar).where(Parlamentar.casa == "camara")).first()
+
+    def carregar(valor, n):
+        linhas = [x | {"mes": 1} for x in _despesas(session, p, [("A", valor)] * n)]
+        return comum.recarregar_despesas(session, "camara", 2026, linhas, _ingestao(session))
+
+    assert carregar("10", 20) == 20
+    with pytest.raises(ValueError, match="não é positiva"):
+        carregar("-10", 20)
+    with pytest.raises(ValueError, match="caíram de 20 para 17"):
+        carregar("10", 17)
+    total = select(func.sum(Despesa.valor)).where(Despesa.casa == "camara")
+    assert session.scalar(total) == Decimal("200")  # o que estava continua
+    monkeypatch.setattr(comum, "forcar", True)
+    assert carregar("10", 17) == 17
 
 
 def test_normalizar_ceaps_senado():
