@@ -13,9 +13,12 @@ async function Linhas({ tipo, id }: { tipo: TipoDePerfil; id: string }) {
   return (
     <div className="flex flex-col gap-1 text-sm text-muted-foreground">
       {conferido_em && (
-        <p>
-          Nome, partido e cargo conferidos com a fonte oficial ({fonte}) em{" "}
-          <span className="tabular-nums">{formatarData(conferido_em)}</span>
+        <details>
+          <summary className="alvo-link w-fit underline underline-offset-2">
+            {`Conferido em ${formatarData(conferido_em)}`}
+          </summary>
+          <p className="pt-1">
+            Nome, partido e cargo conferidos com a fonte oficial ({fonte})
           {ultimo_registro && (
             <>
               {" "}
@@ -23,7 +26,8 @@ async function Linhas({ tipo, id }: { tipo: TipoDePerfil; id: string }) {
               <span className="tabular-nums">{formatarData(ultimo_registro.data)}</span>
             </>
           )}
-        </p>
+          </p>
+        </details>
       )}
       {parecidos.length > 0 && (
         <p>

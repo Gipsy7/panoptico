@@ -30,16 +30,24 @@ export function Pergunta({
   id,
   pergunta,
   resposta,
+  leve = false,
   children,
 }: {
   id: string;
   pergunta: string;
   resposta: string;
+  /** Dentro de outro bloco: sem caixa, só um fio em cima. */
+  leve?: boolean;
   children: ReactNode;
 }) {
   return (
-    <details id={id} className="group rounded-[var(--radius)] border border-border bg-card">
-      <summary className="grid min-h-11 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze [&::-webkit-details-marker]:hidden">
+    <details
+      id={id}
+      className={leve ? "group border-t border-border" : "group rounded-[var(--radius)] border border-border bg-card"}
+    >
+      <summary
+        className={`grid min-h-11 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze [&::-webkit-details-marker]:hidden ${leve ? "pt-3" : "p-4"}`}
+      >
         <span className="font-medium">{pergunta}</span>
         <span
           aria-hidden
@@ -47,9 +55,9 @@ export function Pergunta({
         >
           ›
         </span>
-        <span className="numero text-lg leading-snug">{resposta}</span>
+        <span className={leve ? "text-sm text-muted-foreground" : "numero text-lg leading-snug"}>{resposta}</span>
       </summary>
-      <div className="flex flex-col gap-3 px-4 pb-4 text-sm leading-relaxed">{children}</div>
+      <div className={`flex flex-col gap-3 text-sm leading-relaxed ${leve ? "pt-3" : "px-4 pb-4"}`}>{children}</div>
     </details>
   );
 }

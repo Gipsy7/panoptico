@@ -10,7 +10,7 @@ import { LocalizacaoProvider } from "@/components/localizacao-home";
 import { FonteRodape } from "@/components/fonte-rodape";
 import { MENSAGEM_CARREGANDO, reais, textoSemDado } from "@/components/dinheiro-federal/formatos";
 import { MapaHome } from "@/components/home-mapa/mapa-home";
-import { Marca } from "@/components/logo";
+import { PerguntasHome } from "@/components/perguntas-home";
 import { PanopticoDesenho } from "@/components/panoptico-desenho";
 import { JsonLd } from "@/components/json-ld";
 import { IndicadorRolagem } from "@/components/revelar";
@@ -63,20 +63,16 @@ export default function Home() {
           celular é a coluna da esquerda que ocupa a tela, para o exemplo de comparação ficar abaixo. */}
       <section className="relative grid grid-cols-1 items-start gap-12 pt-2 md:min-h-[calc(100svh-5.5rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:items-center md:gap-16 md:pt-0 md:pb-14">
         <div className="flex min-h-[calc(100svh-6rem)] flex-col gap-6 md:min-h-0">
-          <div className="flex items-center gap-3">
-            <Marca tamanho={28} animada traco={2.6} className="text-bronze" />
-            <p className="sobretitulo">O panóptico, invertido</p>
-          </div>
           <h1 className="text-[2rem] leading-[1.1] text-balance sm:text-5xl lg:text-6xl">
             Quem te representa, <span className="text-bronze-texto italic">às claras</span>
           </h1>
           <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
-            O panóptico era uma prisão em que um vigia via todos. Aqui é o contrário: todos podem
-            ver quem os representa, do Congresso à câmara da cidade, com dados oficiais.
+            Dados oficiais, do presidente ao vereador.
           </p>
           <div id="cep" className="max-w-md scroll-mt-24 border-t border-foreground pt-6">
             <CepForm />
           </div>
+          <PerguntasHome />
           <div className="revelar-item empty:hidden">
             <CuriosidadesCidade />
           </div>
@@ -108,8 +104,6 @@ export default function Home() {
       <Suspense fallback={<div className="min-h-96" aria-hidden />}>
         <DinheiroFederalHome />
       </Suspense>
-
-      <OQueVoceEncontra />
 
       <PorQuePanoptico />
     </div>
@@ -197,123 +191,6 @@ async function DinheiroFederalHome() {
         fonteDinheiro={fontes[0]?.nome ?? "Tesouro Nacional e Receita Federal"}
       />
       </div>
-    </section>
-  );
-}
-
-const ICONE = "size-6 shrink-0 text-bronze";
-
-const RECURSOS = [
-  {
-    titulo: "Gastos do gabinete",
-    texto: "Quanto cada um gastou da cota parlamentar, mês a mês e por tipo de despesa.",
-    href: "/parlamentares?ordenar=gastos&ordem=desc",
-    icone: (
-      <svg aria-hidden viewBox="0 0 24 24" className={ICONE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
-        <path d="M9 8h6M9 12h6M9 16h3" />
-      </svg>
-    ),
-  },
-  {
-    titulo: "Presença",
-    texto: "Em quantas votações do Plenário cada parlamentar registrou voto.",
-    href: "/parlamentares?ordenar=presenca&ordem=desc",
-    icone: (
-      <svg aria-hidden viewBox="0 0 24 24" className={ICONE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="4" y="5" width="16" height="15" rx="1" />
-        <path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4" />
-      </svg>
-    ),
-  },
-  {
-    titulo: "Como votou",
-    texto: "Cada votação, por tema, com a orientação do Governo e do partido ao lado.",
-    href: "/parlamentares",
-    icone: (
-      <svg aria-hidden viewBox="0 0 24 24" className={ICONE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 14h16v6H4z" />
-        <path d="M8 14V5h8v9M10.5 9.5l1.5 1.5 2.5-3" />
-      </svg>
-    ),
-  },
-  {
-    titulo: "Decisões: projetos e votações",
-    texto: "Procure um projeto pelo número ou assunto: o que diz, quem votou e o que disseram no Plenário.",
-    href: "/projetos",
-    icone: (
-      <svg aria-hidden viewBox="0 0 24 24" className={ICONE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="10.5" cy="10.5" r="6" />
-        <path d="M15 15l5 5M8 10.5h5M10.5 8v5" />
-      </svg>
-    ),
-  },
-  {
-    titulo: "Projetos",
-    texto: "O que apresentou como autor principal e o que virou lei.",
-    href: "/parlamentares?ordenar=projetos&ordem=desc",
-    icone: (
-      <svg aria-hidden viewBox="0 0 24 24" className={ICONE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 3H6v18h12V7z" />
-        <path d="M14 3v4h4M9 12h6M9 16h6" />
-      </svg>
-    ),
-  },
-  {
-    titulo: "Mapa: impostos e repasses por estado e cidade",
-    texto: "Quanto a União arrecada e repassa em cada estado e município, no mapa, e as emendas pagas à sua cidade.",
-    href: "/impostos-e-repasses",
-    icone: (
-      <svg aria-hidden viewBox="0 0 24 24" className={ICONE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z" />
-        <circle cx="12" cy="10" r="2.2" />
-      </svg>
-    ),
-  },
-  {
-    titulo: "Comparar",
-    texto: "Dois parlamentares lado a lado: números, temas e em quantas votações votaram igual.",
-    href: "/comparar",
-    icone: (
-      <svg aria-hidden viewBox="0 0 24 24" className={ICONE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="4" width="7" height="16" rx="1" />
-        <rect x="14" y="4" width="7" height="16" rx="1" />
-        <path d="M6.5 9v6M17.5 11v4" />
-      </svg>
-    ),
-  },
-];
-
-function OQueVoceEncontra() {
-  return (
-    <section aria-labelledby="encontra-titulo" className="revelar grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16">
-      <div className="flex flex-col gap-3">
-        <div className="revelar-item flex flex-col gap-3">
-          <p className="sobretitulo">O que você encontra</p>
-          <h2 id="encontra-titulo" className="text-4xl leading-tight text-balance">
-            O mandato de quem te representa, em números oficiais
-          </h2>
-          <p className="text-muted-foreground">
-            Sem notas e sem adjetivos: o número, a média da Casa ao lado e o link para a fonte.
-          </p>
-        </div>
-      </div>
-      <ul className="lista-fios flex flex-col">
-        {RECURSOS.map((r) => (
-          <li key={r.titulo} className="revelar-item">
-            <Link
-              href={r.href}
-              className="group flex gap-4 py-5 transition-colors duration-300 hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-            >
-              {r.icone}
-              <span className="flex flex-col gap-1">
-                <span className="text-lg font-semibold group-hover:underline group-hover:underline-offset-4">{r.titulo}</span>
-                <span className="text-sm text-muted-foreground">{r.texto}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

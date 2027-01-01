@@ -39,9 +39,17 @@ test("da cidade ao perfil: representantes de Gaspar e o gasto do gabinete com fo
 
   await expect(page.getByRole("heading", { level: 1 })).not.toBeEmpty();
   // O resumo do topo: o gasto do gabinete em número literal, com a média da Casa ao lado.
-  await expect(page.getByRole("heading", { name: /Em poucas palavras/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "O mandato em cinco perguntas" })).toBeVisible();
   // \s: o valor em reais vem com espaço que não quebra a linha.
-  await expect(page.getByText(/Gastou R\$\s.+média da Casa/).first()).toBeVisible();
+  const dinheiro = page.locator("#pergunta-dinheiro > summary");
+  await expect(dinheiro).toContainText(/R\$\s/);
+  await expect(dinheiro).toContainText(/Média d[ao] (Câmara|Senado): R\$\s/);
+  // A pergunta abre as seções completas, e a seção abre na gaveta.
+  await dinheiro.click();
+  await page.locator("#pergunta-dinheiro").getByRole("link", { name: "Gastos do gabinete" }).click();
+  await expect(page.getByRole("dialog", { name: "Gastos do gabinete" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   // Fonte e data visíveis: regra fixa do projeto. Só os que estão à vista (há rodapés de fonte
   // dentro de blocos recolhidos).
   const fonte = page.getByText(/Fonte:[\s\S]*atualizado em \d{2}\/\d{2}\/\d{4}/i).filter({ visible: true });

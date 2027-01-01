@@ -14,7 +14,7 @@ import { AvisoErro } from "@/components/aviso-erro";
 import { Revelacao } from "@/components/revelacao";
 import { AbasDetalhe, type AbaDetalhe } from "@/components/painel/abas-detalhe";
 import { BarraComparacao } from "@/components/painel/barra-comparacao";
-import { ListaPerguntas, Pergunta } from "@/components/painel/pergunta";
+import { Pergunta } from "@/components/painel/pergunta";
 import { Migalhas } from "@/components/ui/migalhas";
 import { BotaoAviso } from "@/components/botao-aviso";
 import { CompartilharWhatsApp } from "@/components/compartilhar";
@@ -65,7 +65,7 @@ import {
 import { CASA_CURTA, FONTE_CASA, NOME_CASA, formatarReais } from "@/lib/formato";
 import { JsonLdPerfil, montarDescricao, nomeComSigla } from "@/components/json-ld";
 import { LinkExterno } from "@/components/link-externo";
-import { CartaoChecklist, ChecklistPerfil, DESTINO_CHECKLIST } from "@/components/perfil/checklist-perfil";
+import { ChecklistPerfil, DESTINO_CHECKLIST } from "@/components/perfil/checklist-perfil";
 import { ComoCobrar } from "@/components/perfil/como-cobrar";
 import { montarChecklist } from "@/lib/checklist-perfil";
 
@@ -353,6 +353,14 @@ async function Perfil({
     },
   ];
 
+  const explicacoes = montarExplicacoes({
+    casa: p.casa,
+    nome: p.nome_parlamentar,
+    presenca: presenca.ok ? presenca.dados : undefined,
+    votos: votos.ok ? comNumerosDeTodas(votos.dados) : undefined,
+    temSancoes: pessoaId !== null,
+  });
+
   const acoes = (
     <>
       <div className="flex flex-wrap gap-2">
@@ -451,20 +459,12 @@ async function Perfil({
               bens={candidatura.ok ? candidatura.dados.bens : undefined}
               sancoes={sancoes?.ok ? sancoes.dados : undefined}
               subsidio={p.remuneracao.subsidio_mensal}
+              abas={abas}
+              explicacoes={explicacoes}
             />
-            <p className="text-sm text-muted-foreground">Toque ou clique num número para ver o detalhe, com a fonte e a data.</p>
-
-            <CartaoChecklist checklist={checklist} />
+            {explicacoes.media}
             <div className="flex flex-col gap-3 lg:hidden">{acoes}</div>
           </div>
-          <PerguntasPerfil
-            casa={p.casa}
-            nome={p.nome_parlamentar}
-            presenca={presenca.ok ? presenca.dados : undefined}
-            votos={votos.ok ? comNumerosDeTodas(votos.dados) : undefined}
-            temSancoes={pessoaId !== null}
-          />
-
           <AbasDetalhe titulo="Mais sobre este mandato" abas={abas} soGaveta />
 
           <RespostasCitado tipo="parlamentar" id={String(p.id)} nome={p.nome_parlamentar} />
@@ -523,9 +523,9 @@ function Contato({ p }: { p: ParlamentarDetalhe }) {
 
 const PCT = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
-/** "Para entender os números": só o que tem nuance. Os textos de método que ficavam espalhados
- * pelas seções moram aqui; as seções trazem um link para a pergunta. */
-function PerguntasPerfil({
+/** Os textos de método, cada um dentro da pergunta do seu assunto; as seções trazem um link para eles
+ * (`#entender-…`). A explicação da média vale para todos e fica logo abaixo das perguntas. */
+function montarExplicacoes({
   casa,
   nome,
   presenca,
@@ -542,10 +542,12 @@ function PerguntasPerfil({
   const umColega = casa === "camara" ? "deputado" : "senador";
   const mediaDa = `Média ${casa === "camara" ? "da" : "do"} ${CASA_CURTA[casa]}`;
   const governo = votos?.governo && votos.governo.total > 0 ? votos.governo : null;
-  return (
-    <ListaPerguntas titulo="Para entender os números">
+  return {
+    votacoes: (
+      <>
       {presenca && presenca.total_votacoes > 0 && (
         <Pergunta
+          leve
           id="entender-presenca"
           pergunta="O que entra na conta da presença?"
           resposta={
@@ -569,6 +571,7 @@ function PerguntasPerfil({
       )}
       {votos && (
         <Pergunta
+          leve
           id="entender-governo"
           pergunta="O que quer dizer “votou como o Governo orientou”?"
           resposta="Antes de cada votação, o líder do Governo diz como a base deve votar"
@@ -612,8 +615,11 @@ function PerguntasPerfil({
           <FonteRodape fonte={votos.fonte_nome} url={votos.fonte_url} atualizadoEm={votos.atualizado_em} />
         </Pergunta>
       )}
-      {temSancoes && (
+      </>
+    ),
+    justica: temSancoes && (
         <Pergunta
+          leve
           id="entender-registro"
           pergunta="O que é um registro na CGU e no TCU?"
           resposta="Uma punição ou decisão que um órgão público registrou"
@@ -630,7 +636,8 @@ function PerguntasPerfil({
             </a>
           </p>
         </Pergunta>
-      )}
+      ),
+    media: (
       <Pergunta
         id="entender-media"
         pergunta="Como é calculada a média?"
@@ -646,8 +653,8 @@ function PerguntasPerfil({
           dados registram.
         </p>
       </Pergunta>
-    </ListaPerguntas>
-  );
+    ),
+  };
 }
 
 /** Uma barra só, dividida pelo que aconteceu nas votações; os números ficam na legenda. */

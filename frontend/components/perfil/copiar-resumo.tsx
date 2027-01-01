@@ -1,24 +1,20 @@
 "use client";
 
 /**
- * "Em poucas palavras": frases antes dos cartões, com a fonte e a data, e o botão que copia
- * o texto para colar no WhatsApp. Se o navegador negar a cópia, o texto aparece selecionável.
+ * Copia o resumo do perfil em frases (lib/resumo-frases), com a fonte, a data e o link, para colar no
+ * WhatsApp. Se o navegador negar a cópia, o texto aparece selecionável.
  */
 import { useRef, useState } from "react";
 
-import { LinhaNovidades } from "@/components/perfil/novidades-perfil";
-import { formatarData } from "@/lib/formato";
 import { montarTextoCompartilhar } from "@/lib/resumo-frases";
 import { SITE_URL_CANONICO } from "@/lib/site";
 
-export function FrasesResumo({
-  titulo,
+export function CopiarResumo({
   cabecalho,
   frases,
   fontes,
   atualizadoEm,
 }: {
-  titulo: string;
   cabecalho: string;
   frases: string[];
   fontes: string[];
@@ -49,22 +45,9 @@ export function FrasesResumo({
   }
 
   return (
-    <section aria-labelledby="em-poucas-palavras" className="flex flex-col gap-2">
-      <h2 id="em-poucas-palavras" className="text-xl font-semibold">
-        {titulo}
-      </h2>
-      <LinhaNovidades />
-      <ul className="flex list-disc flex-col gap-1.5 pl-5">
-        {frases.map((f) => (
-          <li key={f}>{f}</li>
-        ))}
-      </ul>
-      <p className="text-sm text-muted-foreground">
-        Fonte: {fontes.join(", ")}
-        {atualizadoEm && <> · atualizado em {formatarData(atualizadoEm)}</>}
-      </p>
+    <div className="flex flex-col gap-2">
       <button type="button" onClick={copiar} className="botao-linha self-start">
-        Copiar para o WhatsApp
+        Copiar resumo para o WhatsApp
       </button>
       <p role="status" className="text-sm text-muted-foreground">
         {aviso}
@@ -79,6 +62,6 @@ export function FrasesResumo({
           className="w-full rounded-[var(--radius)] border border-border bg-card p-3 text-sm"
         />
       )}
-    </section>
+    </div>
   );
 }

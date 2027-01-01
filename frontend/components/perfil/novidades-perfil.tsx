@@ -37,9 +37,9 @@ export function NovidadesProvider({ valores, children }: { valores: Valores; chi
 }
 
 /** Pontinho "novo" dentro do cartão cujo valor mudou; fora do provider ou sem mudança, não aparece. */
-export function PontinhoNovo({ destino }: { destino: string }) {
+export function PontinhoNovo({ destino }: { destino: string | string[] }) {
   const n = useContext(NovidadesContexto);
-  if (!n || !n.cartoes.includes(destino)) return null;
+  if (!n || ![destino].flat().some((d) => n.cartoes.includes(d))) return null;
   return (
     <span className="inline-flex items-center gap-1 self-start text-xs font-semibold uppercase tracking-wide text-bronze-texto">
       <i aria-hidden className="size-2 rounded-full bg-bronze" />
@@ -48,26 +48,15 @@ export function PontinhoNovo({ destino }: { destino: string }) {
   );
 }
 
-/** Linha curta acima das frases ("Desde 12/10: 4 votações a mais") e a explicação do pontinho. */
+/** Linha curta acima das perguntas ("Desde 12/10: 4 votações a mais"), só para quem já esteve aqui. */
 export function LinhaNovidades() {
   const n = useContext(NovidadesContexto);
+  if (!n) return null;
   return (
-    <>
-      {n && (
-        <p className="text-sm">
-          <span className="font-medium">Desde {n.desde}:</span>{" "}
-          {n.linha ?? "alguns números mudaram (marcados com o pontinho)"}.
-        </p>
-      )}
-      <p className="text-xs text-muted-foreground">
-        {n && (
-          <>
-            O pontinho <i aria-hidden className="inline-block size-2 rounded-full bg-bronze align-baseline" /> marca o
-            número que mudou desde a sua última visita.{" "}
-          </>
-        )}
-        Guardado só neste aparelho: o Panóptico não recebe nem guarda a sua visita.
-      </p>
-    </>
+    <p className="text-sm">
+      <span className="font-medium">Desde {n.desde}:</span>{" "}
+      {n.linha ?? "alguns números mudaram (marcados com o pontinho)"}.{" "}
+      <span className="text-muted-foreground">A sua visita fica guardada só neste aparelho.</span>
+    </p>
   );
 }

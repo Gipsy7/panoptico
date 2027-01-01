@@ -333,14 +333,10 @@ export function CepForm({ semCepInicial = false }: { semCepInicial?: boolean } =
     );
   }
 
-  const alfinete = (invertido: boolean) => (
+  const alfinete = (
     <span
       aria-hidden="true"
-      className={`mx-auto flex size-[72px] items-center justify-center rounded-[var(--raio)] border ${
-        invertido
-          ? "border-primary bg-primary text-primary-foreground"
-          : "border-border bg-muted text-bronze-texto"
-      }`}
+      className="mx-auto flex size-[72px] items-center justify-center rounded-[var(--raio)] border border-primary bg-primary text-primary-foreground"
     >
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
@@ -427,7 +423,7 @@ export function CepForm({ semCepInicial = false }: { semCepInicial?: boolean } =
     const c = loc.cidade;
     return (
       <div className="flex flex-col gap-3 text-center">
-        {alfinete(true)}
+        {alfinete}
         <div role="status" aria-live="polite" className="flex flex-col gap-1">
           <p ref={confirmacao} tabIndex={-1} className="outline-none">
             <span className="block text-sm text-muted-foreground">Você está em</span>
@@ -457,7 +453,6 @@ export function CepForm({ semCepInicial = false }: { semCepInicial?: boolean } =
 
   return (
     <div className="flex flex-col gap-3 text-center">
-      {alfinete(false)}
       <div className="relative">
         <button
           type="button"

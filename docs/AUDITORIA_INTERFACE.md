@@ -104,6 +104,6 @@ Um avaliador notou demora. Medir no release o tempo da API (`/representantes`) e
 ## Ordem proposta
 
 1. Feito em 31/12: itens 2 a 5 e parte do 1.
-2. Protótipos da home (item 7) e do perfil (item 6, incluindo a troca de siglas no resumo).
+2. Feito em 01/01/2027: home (item 7) e perfil de deputado federal e senador (item 6), escolhidos entre três protótipos (`docs/DECISOES.md`). Falta levar o padrão a vereador, deputado estadual e eleito.
 3. Representantes, votação e projetos (item 6).
 4. Abstenção e tramitação no dicionário. Medir a velocidade (item 8).

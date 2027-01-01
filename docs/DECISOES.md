@@ -36,6 +36,7 @@
 - [2026-11-19: defesa contra varreduras: Brasil primeiro, vigia e alertas sem enxurrada](#2026-11-19-defesa-contra-varreduras-brasil-primeiro-vigia-e-alertas-sem-enxurrada)
 - [2026-12-31: críticas da avaliação do OBVC, bloco 1 (legibilidade e explicações)](#2026-12-31-críticas-da-avaliação-do-obvc-bloco-1-legibilidade-e-explicações)
 - [2026-12-31: auditoria de interface e pacotes atualizados](#2026-12-31-auditoria-de-interface-e-pacotes-atualizados)
+- [2027-01-01: home pelas perguntas e perfil em cinco perguntas](#2027-01-01-home-pelas-perguntas-e-perfil-em-cinco-perguntas)
 - [2026-11-07: quanto custa o mandato (Frente 6)](#2026-11-07-quanto-custa-o-mandato-frente-6)
 - [2026-11-07: custo da câmara por morador e a média do estado (Frente 6)](#2026-11-07-custo-da-câmara-por-morador-e-a-média-do-estado-frente-6)
 - [2026-10-29: medidas provisórias e vetos do Presidente](#2026-10-29-medidas-provisórias-e-vetos-do-presidente)
@@ -2293,3 +2294,20 @@ Os apontamentos do OBVC eram exemplos. Para achar todos os casos do mesmo tipo, 
 - **Muito texto por tela, informação repetida e primeira tela da home**: ficam para o redesenho com 3 protótipos, perfil e home primeiro. É mudança de hierarquia, não de palavra.
 
 Pacotes: dentro da mesma versão principal, tudo atualizado: Next 16.5.3 (a 16.4.3 tinha vulnerabilidade), React 19.3.1, dependências do Python e, no Worker, wrangler 4.177 e vitest 4. O `npm audit` ficou sem nenhum alerta. No Worker, o `ws` vulnerável vem do miniflare, e o conserto que o npm sugere rebaixaria o wrangler para a versão 3; por isso usamos `overrides`. Os `@types/node` passaram a acompanhar o Node 24 do Docker e do CI. Ficaram para avaliar à parte, por serem troca de versão principal: ESLint 10, TypeScript 7 e o pacote `cn` 0.5. O Starlette avisa que o `TestClient` com `httpx` está obsoleto (pede `httpx2`); é só aviso por enquanto.
+
+## 2027-01-01: home pelas perguntas e perfil em cinco perguntas
+
+Escolha do dono entre três protótipos de cada tela (itens 6 e 7 de `docs/AUDITORIA_INTERFACE.md`): home B, com o título de sempre, e perfil B.
+
+**Home.** A primeira tela deixa de contar a história da prisão, que já está em "Por que Panóptico?", no fim da página. Abaixo da escolha da cidade entra "O que você quer saber?" (`components/perguntas-home.tsx`), com quatro perguntas. Com a cidade conhecida (achada agora ou lembrada no aparelho), cada pergunta abre a resposta daquele lugar; sem cidade, abre a página do assunto, e só a primeira pede a cidade. As perguntas substituem a lista "O que você encontra"; parlamentares, projetos e votações seguem em dois links logo abaixo. Busca, exemplo de comparação e mapa não mudam.
+
+**Perfil de deputado federal e senador.** "Em poucas palavras", os sete cartões, "Para entender os números" e "Mais sobre este mandato" viram cinco perguntas: como vota, quanto gasta e recebe, o que propõe, quem é, se tem punição registrada.
+
+- Fechada, a pergunta mostra a resposta **com a média da Casa**. O protótipo só mostrava a média ao abrir, mas a comparação ao lado do número é regra fixa.
+- Aberta, traz as barras, as explicações do assunto e o link de todas as seções, que abrem na gaveta de sempre. Nenhuma seção saiu. Link de seção sem conteúdo some (`components/perfil/lista-secoes.tsx`).
+- As frases de "Em poucas palavras" continuam no texto de "Copiar resumo para o WhatsApp".
+- As siglas CGU e TCU saem do resumo e ficam na explicação e na seção.
+- "Este perfil tem N de M dados" passa a ser só a seção "O que está e o que não está neste perfil", em "Quem é?".
+- A conferência do cadastro vira "Conferido em DD/MM/AAAA", que abre o texto completo (vale para todos os perfis).
+
+Ficam para depois, no mesmo padrão: vereador, deputado estadual e eleito.

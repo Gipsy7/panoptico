@@ -81,6 +81,11 @@ function corDaAba(a: AbaDetalhe): string {
 
 const PREFIXO = "ver-";
 
+/** Abre o <details> do alvo e os que estão em volta dele (explicação dentro de um bloco fechado). */
+function abrirDetails(alvo: HTMLElement | null) {
+  for (let d = alvo?.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
+}
+
 // Índice aberto no computador; no celular os grupos começam fechados (23 seções empilhadas
 // empurrariam as abas para longe).
 const LARGO = "(min-width: 1024px)";
@@ -143,12 +148,12 @@ export function AbasDetalhe({
       const alvo = document.getElementById(hash);
       const painel = alvo?.closest<HTMLElement>("[data-aba]");
       if (!alvo || !painel || !raiz.current?.contains(painel)) {
-        if (alvo instanceof HTMLDetailsElement) alvo.open = true;
+        abrirDetails(alvo);
         if (alvo && rolar) alvo.scrollIntoView();
         return;
       }
       flushSync(() => setAtiva(painel.dataset.aba!));
-      if (alvo instanceof HTMLDetailsElement) alvo.open = true;
+      abrirDetails(alvo);
       if (rolar) alvo.scrollIntoView();
     },
     [abaDaSecao],
