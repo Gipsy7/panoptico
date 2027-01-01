@@ -32,7 +32,7 @@ from app.models import (
     Municipio,
     Parlamentar,
 )
-from app.services import emendas_estaduais
+from app.services import emendas_estaduais, memoria
 from app.services.destino_emendas import LINK_CONVENIO, LINK_ESPECIAL
 from app.textos import sem_cpf
 from ingestion.proposicoes_comum import INICIO_LEGISLATURA
@@ -525,8 +525,13 @@ def resumo_municipio(
     )
     total_individual = sum(por_grupo.values(), start=Decimal(0))
     populacao = _populacao(session, municipio)
-    media_uf, n_media = _media_uf(session, municipio, _individual())
-    media_uf_geral, _ = _media_uf(session, municipio, None)
+    media_uf, n_media = memoria.lembrar(
+        ("emendas_media_uf", municipio.uf, "individuais"),
+        lambda: _media_uf(session, municipio, _individual()),
+    )
+    media_uf_geral, _ = memoria.lembrar(
+        ("emendas_media_uf", municipio.uf, "todas"), lambda: _media_uf(session, municipio, None)
+    )
     return {
         "municipio": {"ibge": municipio.ibge, "nome": municipio.nome, "uf": municipio.uf},
         "desde": desde,

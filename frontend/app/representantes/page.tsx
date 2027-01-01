@@ -30,10 +30,7 @@ import {
   type Camara,
   type Chapa,
   type Executivo,
-  type ContasMunicipio,
   type EmendasMunicipio,
-  type Fornecedores,
-  type FornecedoresPncp,
   type ListaEleitos,
   type ParlamentarResumo,
   urlFotoDe,
@@ -151,36 +148,25 @@ async function Lista({ cep, uf, municipio }: Busca) {
   }
 
   const { localizacao, deputados, senadores, atualizado_em } = resultado.dados;
-  const [emendasResultado, vereadoresResultado, estaduaisResultado, executivoResultado, canaisResultado, contasResultado, camaraResultado, fornecedoresResultado, fornecedoresPncpResultado, assembleiaResultado, eleitos2026Resultado, federalResultado, eleitoresResultado, maisVotadosResultado] = await Promise.all([
-    localizacao.codigo_ibge ? getEmendasMunicipio(localizacao.codigo_ibge) : null,
+  // Só o que os prédios e as listas precisam. Emendas, eleitores e dinheiro são os mais lentos e
+  // entram depois, cada um no seu <Suspense>, sem segurar quem representa a pessoa.
+  const [vereadoresResultado, estaduaisResultado, executivoResultado, canaisResultado, camaraResultado, assembleiaResultado, eleitos2026Resultado] = await Promise.all([
     localizacao.codigo_ibge ? getVereadores(localizacao.codigo_ibge) : null,
     getDeputadosEstaduais(localizacao.uf),
     getExecutivo(localizacao.uf, localizacao.codigo_ibge),
     localizacao.codigo_ibge ? getCanais(localizacao.codigo_ibge) : null,
-    localizacao.codigo_ibge ? getContas(localizacao.codigo_ibge) : null,
     localizacao.codigo_ibge ? getCamara(localizacao.codigo_ibge) : null,
-    localizacao.codigo_ibge ? getFornecedores(localizacao.codigo_ibge) : null,
-    localizacao.codigo_ibge ? getFornecedoresPncp(localizacao.codigo_ibge) : null,
     getAssembleia(localizacao.uf),
     getEleitos2026(localizacao.uf),
-    getDinheiroFederal(),
-    localizacao.codigo_ibge ? getEleitores(localizacao.codigo_ibge) : null,
-    localizacao.codigo_ibge ? getMaisVotados(localizacao.codigo_ibge) : null,
   ]);
-  const federal = federalResultado.ok ? federalResultado.dados : null;
-  const federalUf = federal?.ufs.find((u) => u.uf === localizacao.uf) ?? null;
   const eleitos2026 = eleitos2026Resultado.ok ? eleitos2026Resultado.dados : null;
   const assembleia = assembleiaResultado.ok ? assembleiaResultado.dados : null;
-  const fornecedores = fornecedoresResultado?.ok ? fornecedoresResultado.dados : null;
-  const fornecedoresPncp = fornecedoresPncpResultado?.ok ? fornecedoresPncpResultado.dados : null;
   const camara = camaraResultado?.ok ? camaraResultado.dados : null;
-  const contas = contasResultado?.ok ? contasResultado.dados : null;
   const municipiosDoEstado = !localizacao.municipio ? await getMunicipios(localizacao.uf) : null;
   const canais = canaisResultado?.ok ? canaisResultado.dados.itens : [];
   const executivo = executivoResultado.ok ? executivoResultado.dados : null;
   const vereadores = vereadoresResultado?.ok ? vereadoresResultado.dados : null;
   const estaduais = estaduaisResultado.ok ? estaduaisResultado.dados : null;
-  const emendas = emendasResultado?.ok ? emendasResultado.dados : null;
   const cidade = localizacao.municipio;
   const nomeEstado = localizacao.estado;
   const lugar = cidade ? `${cidade}/${localizacao.uf}` : nomeEstado;
@@ -263,11 +249,11 @@ async function Lista({ cep, uf, municipio }: Busca) {
           id: "senado",
           titulo: "Senadores",
           conteudo: (
-            <Secao
+            <SecaoComEmendas
               titulo="Senadores"
               explicacao="Cada estado elege 3 senadores."
               parlamentares={senadores}
-              emendas={emendas}
+              ibge={ibge}
             />
           ),
         },
@@ -281,11 +267,11 @@ async function Lista({ cep, uf, municipio }: Busca) {
           id: "deputados",
           titulo: "Deputados federais",
           conteudo: (
-            <Secao
+            <SecaoComEmendas
               titulo="Deputados federais"
               explicacao={`${nomeEstado} tem ${deputados.length} deputados federais na Câmara.`}
               parlamentares={deputados}
-              emendas={emendas}
+              ibge={ibge}
               limite={LIMITE_LISTA}
             />
           ),
@@ -460,62 +446,20 @@ async function Lista({ cep, uf, municipio }: Busca) {
         />
       </div>
 
-      {eleitoresResultado?.ok && <EleitoresBarras d={eleitoresResultado.dados} />}
-      {maisVotadosResultado?.ok && <MaisVotados d={maisVotadosResultado.dados} />}
-
-      {federal && !federal.sem_dados && federalUf && (
-        <section aria-labelledby="federal-titulo" className="flex flex-col gap-2">
-          <h2 id="federal-titulo" className="text-2xl">
-            Quanto a União arrecadou e repassou em {nomeEstado}
-          </h2>
-          <dl className="grid grid-cols-2 gap-4">
-            <div>
-              <dt className="text-sm text-muted-foreground">Arrecadado em {federal.ano}</dt>
-              <dd className="numero text-2xl">
-                {federalUf.arrecadacao != null ? formatarReaisCompacto(federalUf.arrecadacao) : "sem dado"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Repassado em {federal.ano}</dt>
-              <dd className="numero text-2xl">
-                {federalUf.repasse != null ? formatarReaisCompacto(federalUf.repasse) : "sem dado"}
-              </dd>
-            </div>
-          </dl>
-          <div className="flex flex-wrap gap-x-5">
-            <Link
-              href={`/impostos-e-repasses/${localizacao.uf}`}
-              className="alvo-link text-sm font-medium text-primary underline underline-offset-4"
-            >
-              Ver {nomeEstado} no mapa
-            </Link>
-            {localizacao.codigo_ibge && cidade && (
-              <Link
-                href={`/impostos-e-repasses/${localizacao.uf}/${localizacao.codigo_ibge}`}
-                className="alvo-link text-sm font-medium text-primary underline underline-offset-4"
-              >
-                Ver {cidade} no mapa
-              </Link>
-            )}
-          </div>
-          <FonteRodape
-            fonte={federal.fontes[0]?.nome ?? "Tesouro Nacional e Receita Federal"}
-            url={federal.fontes[0]?.url}
-            atualizadoEm={federal.fontes.map((f) => f.atualizado_em).filter((d): d is string => Boolean(d)).sort()[0] ?? null}
-          />
-        </section>
+      {ibge && (
+        <Suspense fallback={<EsqueletoSecao rotulo="Carregando os eleitores…" secoes={2} />}>
+          <EleitoresEMaisVotados ibge={ibge} />
+        </Suspense>
       )}
 
-      {localizacao.codigo_ibge && cidade && (
-        <DinheiroDaCidade
-          ibge={localizacao.codigo_ibge}
-          cidade={cidade}
-          uf={localizacao.uf}
-          emendas={emendas}
-          contas={contas}
-          fornecedores={fornecedores}
-          fornecedoresPncp={fornecedoresPncp}
-        />
+      <Suspense fallback={<EsqueletoSecao rotulo="Carregando o dinheiro federal…" />}>
+        <FederalDoEstado uf={localizacao.uf} nomeEstado={nomeEstado} ibge={ibge} cidade={cidade} />
+      </Suspense>
+
+      {ibge && cidade && (
+        <Suspense fallback={<EsqueletoSecao rotulo="Carregando o dinheiro da cidade…" linhas={5} />}>
+          <DinheiroDaCidade ibge={ibge} cidade={cidade} uf={localizacao.uf} />
+        </Suspense>
       )}
 
       <AbasDetalhe
@@ -571,19 +515,104 @@ async function Lista({ cep, uf, municipio }: Busca) {
   );
 }
 
+async function EleitoresEMaisVotados({ ibge }: { ibge: string }) {
+  const [eleitores, maisVotados] = await Promise.all([getEleitores(ibge), getMaisVotados(ibge)]);
+  return (
+    <>
+      {eleitores.ok && <EleitoresBarras d={eleitores.dados} />}
+      {maisVotados.ok && <MaisVotados d={maisVotados.dados} />}
+    </>
+  );
+}
+
+async function FederalDoEstado({
+  uf,
+  nomeEstado,
+  ibge,
+  cidade,
+}: {
+  uf: string;
+  nomeEstado: string;
+  ibge: string | null;
+  cidade: string | null;
+}) {
+  const resultado = await getDinheiroFederal();
+  const federal = resultado.ok ? resultado.dados : null;
+  const federalUf = federal?.ufs.find((u) => u.uf === uf) ?? null;
+  if (!federal || federal.sem_dados || !federalUf) return null;
+  return (
+    <section aria-labelledby="federal-titulo" className="flex flex-col gap-2">
+      <h2 id="federal-titulo" className="text-2xl">
+        Quanto a União arrecadou e repassou em {nomeEstado}
+      </h2>
+      <dl className="grid grid-cols-2 gap-4">
+        <div>
+          <dt className="text-sm text-muted-foreground">Arrecadado em {federal.ano}</dt>
+          <dd className="numero text-2xl">
+            {federalUf.arrecadacao != null ? formatarReaisCompacto(federalUf.arrecadacao) : "sem dado"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted-foreground">Repassado em {federal.ano}</dt>
+          <dd className="numero text-2xl">
+            {federalUf.repasse != null ? formatarReaisCompacto(federalUf.repasse) : "sem dado"}
+          </dd>
+        </div>
+      </dl>
+      <div className="flex flex-wrap gap-x-5">
+        <Link
+          href={`/impostos-e-repasses/${uf}`}
+          className="alvo-link text-sm font-medium text-primary underline underline-offset-4"
+        >
+          Ver {nomeEstado} no mapa
+        </Link>
+        {ibge && cidade && (
+          <Link
+            href={`/impostos-e-repasses/${uf}/${ibge}`}
+            className="alvo-link text-sm font-medium text-primary underline underline-offset-4"
+          >
+            Ver {cidade} no mapa
+          </Link>
+        )}
+      </div>
+      <FonteRodape
+        fonte={federal.fontes[0]?.nome ?? "Tesouro Nacional e Receita Federal"}
+        url={federal.fontes[0]?.url}
+        atualizadoEm={federal.fontes.map((f) => f.atualizado_em).filter((d): d is string => Boolean(d)).sort()[0] ?? null}
+      />
+    </section>
+  );
+}
+
+type PropsSecao = {
+  titulo: string;
+  explicacao: string;
+  parlamentares: ParlamentarResumo[];
+  limite?: number;
+};
+
+/** A lista fica numa gaveta fechada e espera as emendas ("Enviou R$ X") sem segurar os prédios. */
+function SecaoComEmendas({ ibge, ...props }: PropsSecao & { ibge: string | null }) {
+  if (!ibge) return <Secao {...props} emendas={null} />;
+  return (
+    <Suspense fallback={<EsqueletoSecao rotulo={`Carregando ${props.titulo.toLowerCase()}…`} linhas={6} />}>
+      <SecaoEsperandoEmendas ibge={ibge} {...props} />
+    </Suspense>
+  );
+}
+
+async function SecaoEsperandoEmendas({ ibge, ...props }: PropsSecao & { ibge: string }) {
+  const r = await getEmendasMunicipio(ibge);
+  return <Secao {...props} emendas={r.ok ? r.dados : null} />;
+}
+
 function Secao({
   titulo,
   explicacao,
   parlamentares,
   emendas,
   limite,
-}: {
-  titulo: string;
-  explicacao: string;
-  parlamentares: ParlamentarResumo[];
-  emendas: EmendasMunicipio | null;
-  limite?: number;
-}) {
+}: PropsSecao & { emendas: EmendasMunicipio | null }) {
   const enviado = new Map(emendas?.parlamentares.map((e) => [e.parlamentar.id, e.total]));
   const destaque = (id: number) => {
     const valor = enviado.get(id);
@@ -622,23 +651,17 @@ function dataMaisAntiga(datas: (string | null | undefined)[]) {
 }
 
 /** Resumo do dinheiro da cidade em cartões; cada um leva à página /cidade/[ibge]. */
-function DinheiroDaCidade({
-  ibge,
-  cidade,
-  uf,
-  emendas,
-  contas,
-  fornecedores,
-  fornecedoresPncp,
-}: {
-  ibge: string;
-  cidade: string;
-  uf: string;
-  emendas: EmendasMunicipio | null;
-  contas: ContasMunicipio | null;
-  fornecedores: Fornecedores | null;
-  fornecedoresPncp: FornecedoresPncp | null;
-}) {
+async function DinheiroDaCidade({ ibge, cidade, uf }: { ibge: string; cidade: string; uf: string }) {
+  const [emendasR, contasR, fornecedoresR, pncpR] = await Promise.all([
+    getEmendasMunicipio(ibge),
+    getContas(ibge),
+    getFornecedores(ibge),
+    getFornecedoresPncp(ibge),
+  ]);
+  const emendas = emendasR.ok ? emendasR.dados : null;
+  const contas = contasR.ok ? contasR.dados : null;
+  const fornecedores = fornecedoresR.ok ? fornecedoresR.dados : null;
+  const fornecedoresPncp = pncpR.ok ? pncpR.dados : null;
   // Maior fornecedor nomeado: o maior valor pago pelo TCE; sem ele, o maior contrato do PNCP.
   const tce = (fornecedores?.orgaos ?? [])
     .flatMap((o) => o.itens)

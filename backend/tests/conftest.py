@@ -11,7 +11,7 @@ from app.config import settings
 from app.db import get_session
 from app.main import app
 from app.models import Base
-from app.services import cep
+from app.services import cep, memoria
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -23,6 +23,12 @@ def carregar_fixture(nome: str):
 @pytest.fixture(autouse=True)
 def _limpar_cache_cep():
     cep.limpar_cache()
+
+
+@pytest.fixture(autouse=True)
+def _sem_memoria(monkeypatch):
+    """Cada teste tem os seus dados: nada guardado de um vale no outro."""
+    monkeypatch.setattr(memoria, "ligada", False)
 
 
 @pytest.fixture(autouse=True)

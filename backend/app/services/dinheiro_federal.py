@@ -14,6 +14,7 @@ from app.models import (
     PopulacaoIbge,
     TransferenciaUniao,
 )
+from app.services import memoria
 from app.services.representantes import UFS
 
 ANO_INICIAL = 2019
@@ -346,13 +347,15 @@ def estado(session: Session, uf: str, ano: int) -> dict | None:
     }
 
 
-def municipio(session: Session, mun: Municipio) -> dict:
+def _cidades_do_estado(session: Session, uf: str) -> tuple[dict, dict]:
+    """O que é igual para todas as cidades do estado: os repasses de cada uma, por ano e bloco, e
+    a soma de (repasse, população) do estado em cada ano."""
     hoje = date.today().year
     limite, _ = _mes_limite(session, hoje)
-    dados = _municipal_por_cidade(session, mun.uf, corte=(hoje, limite) if limite else None)
+    dados = _municipal_por_cidade(session, uf, corte=(hoje, limite) if limite else None)
     pops_linhas = session.execute(
         select(PopulacaoIbge.codigo, PopulacaoIbge.ano, PopulacaoIbge.valor).where(
-            PopulacaoIbge.codigo.like(CODIGO_UF[mun.uf] + "_____")
+            PopulacaoIbge.codigo.like(CODIGO_UF[uf] + "_____")
         )
     ).all()
     por_cidade: dict[str, list[tuple[int, int]]] = defaultdict(list)
@@ -363,16 +366,24 @@ def municipio(session: Session, mun: Municipio) -> dict:
         validos = [(a, v) for a, v in por_cidade.get(ibge, []) if a <= ano]
         return max(validos)[1] if validos else None
 
+    cidades: dict[str, dict[int, tuple]] = defaultdict(dict)
+    somas: dict[int, tuple[float, float]] = {}
+    for (ibge, ano), blocos in dados.items():
+        pop = pop_de(ibge, ano)
+        cidades[ibge][ano] = (*_repasse_fpm_outros(blocos), pop)
+        if pop:
+            repasse, habitantes = somas.get(ano, (0.0, 0.0))
+            somas[ano] = (repasse + sum(blocos.values()), habitantes + pop)
+    return dict(cidades), somas
+
+
+def municipio(session: Session, mun: Municipio) -> dict:
+    cidades, somas = memoria.lembrar(
+        ("dinheiro_federal_cidades", mun.uf), lambda: _cidades_do_estado(session, mun.uf)
+    )
     serie = []
-    for ano in sorted({a for (i, a) in dados if i == mun.ibge}):
-        soma_repasse = soma_pop = 0.0
-        for (ibge, a), blocos in dados.items():
-            pop = pop_de(ibge, ano) if a == ano else None
-            if pop:
-                soma_repasse += sum(blocos.values())
-                soma_pop += pop
-        repasse, fpm, outros = _repasse_fpm_outros(dados[(mun.ibge, ano)])
-        pop = pop_de(mun.ibge, ano)
+    for ano, (repasse, fpm, outros, pop) in sorted(cidades.get(mun.ibge, {}).items()):
+        soma_repasse, soma_pop = somas.get(ano, (0.0, 0.0))
         serie.append(
             {
                 "ano": ano,

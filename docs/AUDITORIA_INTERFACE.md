@@ -99,7 +99,7 @@ Hoje a home abre com "Quem te representa, às claras" e a história da prisão. 
 
 ### 8. Velocidade da página de representantes (a medir)
 
-Um avaliador notou demora. Medir no release o tempo da API (`/representantes`) e o do site, separados, antes de mexer.
+Um avaliador notou demora. Feito em 01/01/2027: medido na produção e corrigido em `/representantes` e `/cidade` (ver DECISOES.md). Falta reduzir o HTML das cidades grandes.
 
 ## Ordem proposta
 

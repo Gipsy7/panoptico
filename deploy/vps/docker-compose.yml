@@ -47,7 +47,7 @@ services:
     command: >
       sh -c "alembic upgrade head ||
       echo 'aviso: alembic falhou (banco a frente deste codigo? o release migra antes do main); subindo a API assim mesmo';
-      exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${API_WORKERS:-3}
+      exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${API_WORKERS:-3} --timeout-worker-healthcheck 30
       --proxy-headers --forwarded-allow-ips='*'"
     environment: &backend_env
       DATABASE_URL: postgresql+psycopg://panoptico:${POSTGRES_PASSWORD}@db:5432/panoptico

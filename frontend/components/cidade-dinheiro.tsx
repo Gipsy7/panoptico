@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -124,6 +125,80 @@ async function Cidade({ ibge }: { ibge: string }) {
   const { municipio, uf, estado } = rep.dados.localizacao;
   if (!municipio) notFound();
 
+  // O nome da cidade e os links aparecem logo; as 25 consultas do resto não seguram o topo.
+  return (
+    <article data-largura="larga" className="pagina-secoes">
+      <LembrarLugar ibge={ibge} nome={municipio} uf={uf} />
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="sobretitulo">Por dentro da cidade · {estado}</p>
+          <h1 className="titulo-pagina">{municipio}</h1>
+          <Suspense
+            fallback={<span aria-hidden className="block h-25 max-w-3xl animate-pulse sm:h-14 rounded-[2px] bg-muted motion-reduce:animate-none" />}
+          >
+            <Frase ibge={ibge} municipio={municipio} />
+          </Suspense>
+          <p className="flex flex-wrap gap-x-4">
+            <Link
+              href={`/representantes?municipio=${ibge}`}
+              className="alvo-link text-sm font-medium text-primary underline underline-offset-4"
+            >
+              Quem representa {municipio}
+            </Link>
+            <Link href={`/estado/${uf}`} className="alvo-link text-sm font-medium text-primary underline underline-offset-4">
+              Por dentro de {estado}
+            </Link>
+          </p>
+          <BotaoAvisoLugar uf={uf} ibge={ibge} nome={municipio} />
+        </div>
+      </div>
+      <Revelacao fallback={<EsqueletoSecao rotulo={`Carregando os dados de ${municipio}…`} secoes={4} />}>
+        <CorpoDaCidade ibge={ibge} municipio={municipio} uf={uf} estado={estado} />
+      </Revelacao>
+    </article>
+  );
+}
+
+/** Moradores, eleitores e gasto por morador, só com o que tem fonte (o que não houver fica de fora). */
+async function Frase({ ibge, municipio }: { ibge: string; municipio: string }) {
+  const [contasR, eleitoresR] = await Promise.all([getContas(ibge), getEleitores(ibge)]);
+  const contas = contasR.ok ? contasR.dados : null;
+  const eleitores = eleitoresR.ok ? eleitoresR.dados : null;
+  let populacao = contas?.populacao ?? null;
+  if (populacao == null) {
+    const emendasR = await getEmendasMunicipio(ibge);
+    populacao = emendasR.ok ? (emendasR.dados.populacao ?? null) : null;
+  }
+  const gastoInformado = Boolean(contas && contas.despesa_paga && contas.despesa_por_habitante != null);
+  const num = (n: number) => n.toLocaleString("pt-BR");
+  // Frase do "Por dentro": só fatos com fonte, sem adjetivo (o que não houver fica de fora).
+  const frase = [
+    populacao != null ? `${municipio} tem ${num(populacao)} moradores` : null,
+    eleitores ? `${num(eleitores.eleitores)} eleitores em ${eleitores.ano}` : null,
+  ]
+    .filter(Boolean)
+    .join(" e ")
+    .concat(
+      gastoInformado && contas
+        ? `${populacao != null || eleitores ? ". " : ""}Em ${contas.ano}, a prefeitura gastou ${formatarReais(contas.despesa_por_habitante!, true)} por morador${contas.media_uf_despesa_por_habitante != null ? ` (média do estado: ${formatarReais(contas.media_uf_despesa_por_habitante, true)})` : ""}.`
+        : populacao != null || eleitores
+          ? "."
+          : "",
+    );
+  return frase ? <p className="max-w-3xl text-lg leading-snug">{frase}</p> : null;
+}
+
+async function CorpoDaCidade({
+  ibge,
+  municipio,
+  uf,
+  estado,
+}: {
+  ibge: string;
+  municipio: string;
+  uf: string;
+  estado: string;
+}) {
   const [
     emendasR,
     contasR,
@@ -415,20 +490,6 @@ async function Cidade({ ibge }: { ibge: string }) {
   const eleitores = eleitoresR.ok ? eleitoresR.dados : null;
   const prefeito = executivoR.ok ? executivoR.dados.prefeito : null;
   const num = (n: number) => n.toLocaleString("pt-BR");
-  // Frase do "Por dentro": só fatos com fonte, sem adjetivo (o que não houver fica de fora).
-  const frase = [
-    populacao != null ? `${municipio} tem ${num(populacao)} moradores` : null,
-    eleitores ? `${num(eleitores.eleitores)} eleitores em ${eleitores.ano}` : null,
-  ]
-    .filter(Boolean)
-    .join(" e ")
-    .concat(
-      gastoInformado && contas
-        ? `${populacao != null || eleitores ? ". " : ""}Em ${contas.ano}, a prefeitura gastou ${formatarReais(contas.despesa_por_habitante!, true)} por morador${contas.media_uf_despesa_por_habitante != null ? ` (média do estado: ${formatarReais(contas.media_uf_despesa_por_habitante, true)})` : ""}.`
-        : populacao != null || eleitores
-          ? "."
-          : "",
-    );
   const retrato =
     populacao != null || eleitores ? (
       <div className="flex flex-col gap-3">
@@ -510,27 +571,8 @@ async function Cidade({ ibge }: { ibge: string }) {
   ) : null;
 
   return (
-    <article data-largura="larga" className="pagina-secoes">
-      <LembrarLugar ibge={ibge} nome={municipio} uf={uf} />
+    <>
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="sobretitulo">Por dentro da cidade · {estado}</p>
-          <h1 className="titulo-pagina">{municipio}</h1>
-          {frase && <p className="max-w-3xl text-lg leading-snug">{frase}</p>}
-          <p className="flex flex-wrap gap-x-4">
-            <Link
-              href={`/representantes?municipio=${ibge}`}
-              className="alvo-link text-sm font-medium text-primary underline underline-offset-4"
-            >
-              Quem representa {municipio}
-            </Link>
-            <Link href={`/estado/${uf}`} className="alvo-link text-sm font-medium text-primary underline underline-offset-4">
-              Por dentro de {estado}
-            </Link>
-          </p>
-          <BotaoAvisoLugar uf={uf} ibge={ibge} nome={municipio} />
-        </div>
-
         {tempoCidade && <OQueMudou linha={tempoCidade} lugar={municipio} nomeEstado={uf} />}
 
         <AbasTema
@@ -968,7 +1010,7 @@ async function Cidade({ ibge }: { ibge: string }) {
       </ListaPerguntas>
 
       <AbasDetalhe titulo={`Tudo sobre ${municipio}`} abas={abas} />
-    </article>
+    </>
   );
 }
 

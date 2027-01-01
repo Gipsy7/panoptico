@@ -135,10 +135,20 @@ export type Representantes = {
 export type Resultado<T> =
   { ok: true; dados: T } | { ok: false; status: number; mensagem: string };
 
-async function getJson<T>(caminho: string): Promise<Resultado<T>> {
+/**
+ * Dado igual para muitas páginas (do país ou do estado): o servidor do site guarda por 30 min em
+ * vez de pedir de novo a cada visita. Só respostas com sucesso são guardadas. Não use no que é de
+ * uma cidade ou pessoa (são milhares, e a página pronta já fica no cache do Cloudflare).
+ */
+const COMPARTILHADO = 1800;
+
+async function getJson<T>(caminho: string, guardarPor?: number): Promise<Resultado<T>> {
   let resposta: Response;
   try {
-    resposta = await fetch(`${API_URL}${caminho}`, { headers: CABECALHOS });
+    resposta = await fetch(`${API_URL}${caminho}`, {
+      headers: CABECALHOS,
+      ...(guardarPor && typeof window === "undefined" ? { next: { revalidate: guardarPor } } : {}),
+    });
   } catch {
     return {
       ok: false,
@@ -369,6 +379,7 @@ export type EleitosFuturos = {
 export function getEleitos2026(uf: string) {
   return getJson<EleitosFuturos>(
     `/estados/${encodeURIComponent(uf)}/eleitos-2026`,
+    COMPARTILHADO,
   );
 }
 
@@ -612,7 +623,7 @@ export function getVotacoesLocais(id: string, pagina?: string) {
 }
 
 export function getAssembleia(uf: string) {
-  return getJson<Camara>(`/estados/${encodeURIComponent(uf)}/assembleia`);
+  return getJson<Camara>(`/estados/${encodeURIComponent(uf)}/assembleia`, COMPARTILHADO);
 }
 
 export function getVereador(id: string) {
@@ -741,6 +752,7 @@ export function getVereadores(ibge: string) {
 export function getDeputadosEstaduais(uf: string) {
   return getJson<ListaEleitos>(
     `/estados/${encodeURIComponent(uf)}/deputados-estaduais`,
+    COMPARTILHADO,
   );
 }
 
@@ -2256,7 +2268,7 @@ export type AgendaSegundoTurno = {
 };
 
 export function getAgendaSegundoTurno() {
-  return getJson<AgendaSegundoTurno>("/segundo-turno/agenda");
+  return getJson<AgendaSegundoTurno>("/segundo-turno/agenda", COMPARTILHADO);
 }
 
 // Explicador de votação (GET /votacoes/{casa}/{id_externo}).
@@ -2677,6 +2689,7 @@ export type DinheiroFederalMunicipio = {
 export function getDinheiroFederal(ano?: number) {
   return getJson<DinheiroFederalPainel>(
     `/dinheiro-federal${ano ? `?ano=${ano}` : ""}`,
+    COMPARTILHADO,
   );
 }
 
@@ -3077,7 +3090,7 @@ export type ComposicaoCongresso = {
 };
 
 export function getBancadasEstado(uf: string) {
-  return getJson<BancadasEstado>(`/estados/${encodeURIComponent(uf)}/bancadas`);
+  return getJson<BancadasEstado>(`/estados/${encodeURIComponent(uf)}/bancadas`, COMPARTILHADO);
 }
 
 export function getBancadaMunicipio(ibge: string) {
@@ -3085,7 +3098,7 @@ export function getBancadaMunicipio(ibge: string) {
 }
 
 export function getComposicaoCongresso(casa: "camara" | "senado") {
-  return getJson<ComposicaoCongresso>(`/congresso/composicao?casa=${casa}`);
+  return getJson<ComposicaoCongresso>(`/congresso/composicao?casa=${casa}`, COMPARTILHADO);
 }
 
 // ---------- Avisar erro, direito de resposta e correções (Frente 7) ----------

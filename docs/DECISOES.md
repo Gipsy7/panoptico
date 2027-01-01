@@ -39,6 +39,7 @@
 - [2027-01-01: home pelas perguntas e perfil em cinco perguntas](#2027-01-01-home-pelas-perguntas-e-perfil-em-cinco-perguntas)
 - [2027-01-01: virada do ano: posse na data de cada cargo e ano padrão com dados](#2027-01-01-virada-do-ano-posse-na-data-de-cada-cargo-e-ano-padrão-com-dados)
 - [2027-01-01: avisos no celular ligados na produção](#2027-01-01-avisos-no-celular-ligados-na-produção)
+- [2027-01-01: páginas da cidade e de representantes sem esperar a consulta mais lenta](#2027-01-01-páginas-da-cidade-e-de-representantes-sem-esperar-a-consulta-mais-lenta)
 - [2026-11-07: quanto custa o mandato (Frente 6)](#2026-11-07-quanto-custa-o-mandato-frente-6)
 - [2026-11-07: custo da câmara por morador e a média do estado (Frente 6)](#2026-11-07-custo-da-câmara-por-morador-e-a-média-do-estado-frente-6)
 - [2026-10-29: medidas provisórias e vetos do Presidente](#2026-10-29-medidas-provisórias-e-vetos-do-presidente)
@@ -2333,3 +2334,14 @@ O dono decidiu ligar na produção os avisos por Web Push ([2026-10-30](#2026-10
 - **A reserva continua sem avisos:** sem a chave pública no build, o botão não aparece.
 - **Mantido:** inscrição 180 dias sem receber nada é apagada, como diz a página de privacidade. Quem segue só um projeto parado pode ser atingido sem saber; fica como pendência.
 - **Pendente:** deixar o recurso mais fácil de achar (hoje o botão só existe dentro das páginas de parlamentar, projeto federal, cidade, estado e dinheiro federal).
+
+## 2027-01-01: páginas da cidade e de representantes sem esperar a consulta mais lenta
+
+Avaliadores da OBVC notaram demora. Medido na produção, como num celular em 4G: as outras páginas mostravam o conteúdo em cerca de 1 s; `/representantes` de São Paulo levou 6 s e `/cidade` de São Paulo, 5 s, na primeira visita (a segunda sai do cache do Cloudflare em 0,1 s). A página inteira esperava a consulta mais lenta entre 14 e 25, e cada cidade refazia contas do estado todo.
+
+- **O principal primeiro:** `/representantes` mostra os prédios sem esperar emendas, eleitores e dinheiro; `/cidade` mostra nome e links e carrega o resto em seguida. O conteúdo é o mesmo.
+- **Dado compartilhado:** o que é do país ou do estado fica 30 min guardado no servidor do site (`COMPARTILHADO` em `lib/api.ts`). Só nessas rotas, que são poucas: cidade e pessoa são milhares e encheriam o disco.
+- **Contas do estado na API:** `app/services/memoria.py` guarda por 10 min a média de emendas da UF e os repasses federais das cidades da UF, antes refeitos para cada cidade. Desligada nos testes.
+- **API:** `--timeout-worker-healthcheck 30` na produção. Com os 5 s padrão, um processo ocupado durante a montagem de uma versão foi morto e um pedido deu 502.
+- **Custo aceito:** um dado do estado pode aparecer até 30 min mais velho que antes.
+- **Fica para depois:** o peso do HTML das cidades grandes (1 a 2 MB antes da compressão, mais da metade dados repetidos para o React) e aquecer o cache das maiores cidades após cada carga.
