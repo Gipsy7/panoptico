@@ -1,7 +1,8 @@
 """Eleitos que ainda não tomaram posse (hoje, a eleição de 2026), separados de quem está no cargo.
 
 `tse.mandato_em_curso()` faz o site mostrar só quem já assumiu. Aqui fica o outro lado: a
-eleição mais recente, cuja posse é no ano seguinte. Nunca se mistura com o cargo de hoje.
+eleição mais recente, até a data da posse de cada cargo (`perfil_unico.data_posse`). Nunca se
+mistura com o cargo de hoje.
 """
 
 from datetime import date
@@ -15,7 +16,6 @@ from app.services import perfil_unico, tse
 SEGUNDO_TURNO = "2º TURNO"
 # Data do 2º turno por ano de eleição (o TSE só traz a data do turno que decidiu).
 DATA_SEGUNDO_TURNO = {2026: date(2026, 10, 25)}
-CARGOS_POSSE_1_1 = {"PRESIDENTE", "VICE-PRESIDENTE", "GOVERNADOR", "VICE-GOVERNADOR"}
 # Cargos que o site mostra antes da posse (os municipais só são eleitos em 2028 e 2032).
 CARGOS = (
     "PRESIDENTE",
@@ -37,7 +37,7 @@ CARGO_LEGIVEL = {
 
 def pendente():
     """Eleição cuja posse ainda não aconteceu: o oposto de `tse.mandato_em_curso()`."""
-    return Candidatura.ano_eleicao >= date.today().year
+    return perfil_unico.posse_por_acontecer()
 
 
 def _decidido_ou_segundo_turno():
@@ -70,7 +70,7 @@ def _item(
         "situacao_tse": c.situacao_turno,
         "segundo_turno": segundo,
         "data_segundo_turno": DATA_SEGUNDO_TURNO.get(c.ano_eleicao) if segundo else None,
-        "posse": data_posse(c.cargo, c.ano_eleicao),
+        "posse": data_posse(c.cargo, c.ano_eleicao, c.uf),
         "votos": c.votos,
         "parlamentar_id": c.parlamentar_id,
         # Já exerce hoje um mandato federal (por exemplo, reeleito).
@@ -156,7 +156,7 @@ def da_pessoa(
 ) -> dict | None:
     """A candidatura eleita (ou no 2º turno) da eleição recente de uma pessoa, ligada pelo
     parlamentar, pelo título de eleitor ou dada diretamente. Nulo se não houver."""
-    if candidatura is not None and candidatura.ano_eleicao >= date.today().year:
+    if candidatura is not None and not perfil_unico.tomou_posse(candidatura):
         situacao = candidatura.situacao_turno or ""
         if situacao.startswith("ELEITO") or situacao == SEGUNDO_TURNO:
             return _itens(session, [candidatura])[0]

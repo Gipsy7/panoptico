@@ -1,6 +1,5 @@
 """Eleitos que só existem no TSE: vereadores e deputados estaduais e distritais."""
 
-from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query, Response
@@ -17,7 +16,7 @@ from app.schemas import (
     VotacoesLocais,
 )
 from app.schemas.emendas_estaduais import EmendasDeputadoEstadual
-from app.services import camaras, eleitos_futuros, emendas_estaduais, tse
+from app.services import camaras, eleitos_futuros, emendas_estaduais, perfil_unico, tse
 from app.services.representantes import UFS
 
 router = APIRouter()
@@ -125,7 +124,7 @@ def eleito(candidatura_id: int, session: Sessao) -> dict:
         candidatura.cargo in tse.CARGOS_COM_PERFIL
         or (
             candidatura.cargo in ("DEPUTADO FEDERAL", "SENADOR")
-            and candidatura.ano_eleicao >= date.today().year
+            and not perfil_unico.tomou_posse(candidatura)
         )
     )
     if candidatura is None or not aceito:

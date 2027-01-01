@@ -133,3 +133,30 @@ def test_listar_com_cache_nao_altera_a_base(session, monkeypatch):
     assert ranking.listar(session, ano=2026)["total"] == 3
     monkeypatch.setattr(settings, "serverless", False)
     assert ranking.listar(session, ano=2026)["total"] == 4
+
+
+def test_ano_novo_zerado_nao_vira_o_padrao(client, session):
+    p = _parl(session, "camara", "1", "Ana")
+    _resumo(session, p, 2025, gastos=10, presenca_total=5, presenca_votou=5)
+    _resumo(session, p, 2026, gastos=20, presenca_total=8, presenca_votou=6)
+    _resumo(session, p, 2027)
+    corpo = client.get("/parlamentares").json()
+    assert (corpo["ano"], corpo["anos_disponiveis"]) == (2026, [2026, 2025])
+    # Quem abre um link que já pede 2027 continua vendo a página.
+    assert client.get("/parlamentares?ano=2027").json()["ano"] == 2027
+    assert client.get("/parlamentares?ano=2031").status_code == 404
+
+    # Em janeiro há gasto sem votação: o padrão só muda quando existirem os dois.
+    r = session.get(ResumoParlamentar, (p.id, 2027))
+    r.gastos = 3
+    session.flush()
+    assert ranking.anos_disponiveis(session)[0] == 2026
+    r.presenca_total = 1
+    session.flush()
+    assert ranking.anos_disponiveis(session)[0] == 2027
+
+
+def test_so_ha_ano_incompleto_usa_o_que_existe(session):
+    p = _parl(session, "camara", "1", "Ana")
+    _resumo(session, p, 2027)
+    assert ranking.anos_disponiveis(session) == [2027]

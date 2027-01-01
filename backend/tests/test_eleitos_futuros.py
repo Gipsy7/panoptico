@@ -51,7 +51,7 @@ def test_eleitos_do_estado_separados_do_cargo_de_hoje(client, session):
     assert corpo["senadores"][0]["posse"] == f"{ANO + 1}-02-01"
     governador = corpo["governador"][0]
     assert (governador["segundo_turno"], governador["vice"]) == (True, "Vice Dois")
-    assert governador["posse"] == f"{ANO + 1}-01-01"
+    assert governador["posse"] == f"{ANO + 1}-01-06"
     assert governador["situacao"] == "Disputa o 2º turno"
     assert [i["nome_urna"] for i in corpo["presidente"]] == ["Pres Dois"]
     assert client.get("/estados/xx/eleitos-2026").status_code == 404

@@ -7,7 +7,7 @@ a sua definição, para o leitor saber exatamente o que está sendo ordenado.
 import time
 from statistics import mean
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -84,7 +84,22 @@ def _item(p: Parlamentar, r: ResumoParlamentar) -> dict:
 
 
 def anos_disponiveis(session: Session) -> list[int]:
-    return sorted(session.scalars(select(ResumoParlamentar.ano).distinct()), reverse=True)
+    """Anos com votações e gastos, do mais recente ao mais antigo (o primeiro é o padrão). O
+    resumo do ano novo nasce zerado em 1º/1 e só entra aqui quando as duas coisas existem."""
+    linhas = session.execute(
+        select(
+            ResumoParlamentar.ano,
+            func.max(ResumoParlamentar.presenca_total),
+            func.max(ResumoParlamentar.gastos),
+        ).group_by(ResumoParlamentar.ano)
+    ).all()
+    completos = [ano for ano, votacoes, gastos in linhas if votacoes and gastos]
+    return sorted(completos or [linha.ano for linha in linhas], reverse=True)
+
+
+def tem_numeros(session: Session, ano: int) -> bool:
+    """Há resumo do ano, mesmo que ainda incompleto (link que já pede o ano)."""
+    return bool(session.scalar(select(exists().where(ResumoParlamentar.ano == ano))))
 
 
 def resumo_de(session: Session, parlamentar: Parlamentar, ano: int) -> dict | None:

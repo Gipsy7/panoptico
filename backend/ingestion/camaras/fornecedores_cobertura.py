@@ -34,7 +34,7 @@ import json
 import re
 import time
 import unicodedata
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -44,6 +44,7 @@ from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
 from app.models import Candidatura, FonteIngestao
+from app.services import perfil_unico
 from ingestion import comum
 from ingestion.camaras import sapl
 from ingestion.canais import catalogo
@@ -307,7 +308,7 @@ def confirmar_pelo_tse(session: Session, ibge: str, vereadores: list[dict]) -> i
         select(func.max(Candidatura.ano_eleicao)).where(
             Candidatura.municipio_ibge == ibge,
             Candidatura.cargo == "VEREADOR",
-            Candidatura.ano_eleicao < date.today().year,
+            perfil_unico.posse_aconteceu(),
         )
     )
     eleitos = session.execute(
