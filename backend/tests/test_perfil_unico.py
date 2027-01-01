@@ -1,5 +1,6 @@
 from datetime import date
 
+import pytest
 from sqlalchemy import select
 
 from app.models import BemDeclarado, Candidatura, Foto, Parlamentar
@@ -108,9 +109,98 @@ def _depois_da_posse(monkeypatch):
     monkeypatch.setattr(perfil_unico, "hoje", lambda: date(ANO + 1, 3, 1))
 
 
-def test_posse_governador_e_em_1_de_janeiro_e_do_congresso_em_1_de_fevereiro():
-    assert perfil_unico.data_posse("GOVERNADOR", 2026) == date(2027, 1, 1)
-    assert perfil_unico.data_posse("SENADOR", 2026) == date(2027, 2, 1)
+@pytest.mark.parametrize(
+    ("cargo", "ano", "uf", "posse"),
+    [
+        ("PRESIDENTE", 2022, "BR", date(2023, 1, 1)),
+        ("PRESIDENTE", 2026, "BR", date(2027, 1, 5)),
+        ("GOVERNADOR", 2022, "SC", date(2023, 1, 1)),
+        ("VICE-GOVERNADOR", 2026, "SC", date(2027, 1, 6)),
+        ("DEPUTADO DISTRITAL", 2026, "DF", date(2027, 1, 6)),
+        ("SENADOR", 2026, "RR", date(2027, 2, 1)),
+        ("DEPUTADO FEDERAL", 2026, "RS", date(2027, 2, 1)),
+        ("DEPUTADO ESTADUAL", 2026, "SP", date(2027, 2, 1)),
+        ("DEPUTADO ESTADUAL", 2026, "RS", date(2027, 1, 31)),
+        ("DEPUTADO ESTADUAL", 2026, "RR", date(2027, 1, 1)),
+        ("DEPUTADO ESTADUAL", 2030, "RR", date(2031, 1, 5)),
+        ("PREFEITO", 2028, "SC", date(2029, 1, 1)),
+        ("VEREADOR", 2028, "RR", date(2029, 1, 1)),
+    ],
+)
+def test_data_da_posse_de_cada_cargo(cargo, ano, uf, posse):
+    assert perfil_unico.data_posse(cargo, ano, uf) == posse
+
+
+ELEITOS_2026 = {
+    "RR": ("DEPUTADO ESTADUAL", "RR"),
+    "pres": ("PRESIDENTE", "BR"),
+    "gov": ("GOVERNADOR", "SC"),
+    "df": ("DEPUTADO DISTRITAL", "DF"),
+    "RS": ("DEPUTADO ESTADUAL", "RS"),
+    "SC": ("DEPUTADO ESTADUAL", "SC"),
+    "fed": ("DEPUTADO FEDERAL", "SC"),
+    "sen": ("SENADOR", "SC"),
+}
+
+
+@pytest.mark.parametrize(
+    ("dia", "no_cargo"),
+    [
+        (date(2026, 12, 31), ""),
+        (date(2027, 1, 1), "RR"),
+        (date(2027, 1, 4), "RR"),
+        (date(2027, 1, 5), "RR pres"),
+        (date(2027, 1, 6), "RR pres gov df"),
+        (date(2027, 1, 30), "RR pres gov df"),
+        (date(2027, 1, 31), "RR pres gov df RS"),
+        (date(2027, 2, 1), "RR pres gov df RS SC fed sen"),
+        (date(2028, 1, 1), "RR pres gov df RS SC fed sen"),
+    ],
+)
+def test_virada_do_ano_cada_cargo_assume_no_seu_dia(session, monkeypatch, dia, no_cargo):
+    monkeypatch.setattr(perfil_unico, "hoje", lambda: dia)
+    ingestao = _ingestao(session).id
+    for nome, (cargo, uf) in ELEITOS_2026.items():
+        _cand(session, ingestao, nome, cargo, "ELEITO", ano=2026, uf=uf)
+    todos = list(session.scalars(select(Candidatura)))
+    esperado = set(no_cargo.split())
+    sql = session.scalars(select(Candidatura.nome).where(perfil_unico.posse_aconteceu()))
+    assert set(sql) == esperado
+    falta = session.scalars(select(Candidatura.nome).where(perfil_unico.posse_por_acontecer()))
+    assert set(falta) == set(ELEITOS_2026) - esperado
+    # A condição do banco e a função em Python dizem a mesma coisa.
+    assert {c.nome for c in todos if perfil_unico.tomou_posse(c)} == esperado
+
+
+def test_em_1_de_janeiro_os_eleitos_continuam_a_parte(client, session, monkeypatch):
+    monkeypatch.setattr(perfil_unico, "hoje", lambda: date(2027, 1, 1))
+    ingestao = _ingestao(session).id
+    _cand(session, ingestao, "Zulmira Atual", "GOVERNADOR", "ELEITO", ano=2022)
+    _cand(session, ingestao, "Zulmira Nova", "GOVERNADOR", "ELEITO", ano=2026)
+    federal = _cand(session, ingestao, "Zulmira Federal", "DEPUTADO FEDERAL", "ELEITO POR QP",
+                    ano=2026)  # fmt: skip
+    for uf in ("SC", "RR"):
+        for ano in (2022, 2026):
+            _cand(session, ingestao, f"Zulmira {uf} {ano}", "DEPUTADO ESTADUAL", "ELEITO POR QP",
+                  ano=ano, uf=uf)  # fmt: skip
+
+    futuros = client.get("/estados/sc/eleitos-2026").json()
+    assert futuros["ano_eleicao"] == 2026
+    assert [i["nome_urna"] for i in futuros["governador"]] == ["Zulmira Nova"]
+    assert [i["nome_urna"] for i in futuros["deputados_estaduais"]] == ["Zulmira SC 2026"]
+    assert client.get("/estados/rr/eleitos-2026").json()["deputados_estaduais"] == []
+    assert client.get(f"/eleitos/{federal.id}").status_code == 200
+    assert client.get("/estados/sc/deputados-estaduais").json()["ano_eleicao"] == 2022
+    assert client.get("/estados/rr/deputados-estaduais").json()["ano_eleicao"] == 2026
+
+    # A posse em Roraima não tira da busca os deputados dos outros estados.
+    corpo = client.get("/busca?q=zulmira").json()
+    assert {i["nome"] for i in corpo["itens"]} == {
+        "Zulmira Atual", "Zulmira SC 2022", "Zulmira RR 2026",
+    }  # fmt: skip
+    assert {i["nome"] for i in corpo["eleitos_2026"]} == {
+        "Zulmira Nova", "Zulmira Federal", "Zulmira SC 2026",
+    }  # fmt: skip
 
 
 def test_antes_da_posse_a_nova_aponta_para_a_antiga(client, session, monkeypatch):

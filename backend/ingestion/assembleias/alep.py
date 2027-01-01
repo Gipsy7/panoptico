@@ -41,6 +41,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Candidatura, FonteIngestao
+from app.services import perfil_unico
 from ingestion import comum
 from ingestion.camaras import sapl
 from ingestion.identidade import casar_nome
@@ -335,7 +336,7 @@ def eleitos_do_tse(session: Session) -> list[tuple[int, str | None, str | None]]
     filtro = [Candidatura.uf == "PR", Candidatura.cargo == "DEPUTADO ESTADUAL"]
     ultima = session.scalar(
         select(Candidatura.ano_eleicao)
-        .where(*filtro, Candidatura.ano_eleicao < date.today().year)
+        .where(*filtro, perfil_unico.posse_aconteceu())
         .order_by(Candidatura.ano_eleicao.desc())
         .limit(1)
     )

@@ -12,12 +12,24 @@ toda consulta tem LIMIT. Mudar a expressão aqui sem mudar o índice faz a busca
 from typing import Any
 from urllib.parse import quote
 
-from sqlalchemy import and_, case, exists, func, literal, literal_column, select, tuple_, union_all
+from sqlalchemy import (
+    String,
+    and_,
+    case,
+    exists,
+    func,
+    literal,
+    literal_column,
+    or_,
+    select,
+    tuple_,
+    union_all,
+)
 from sqlalchemy.orm import Session
 
 from app.models import Candidatura, MandatoLocal, Municipio, Parlamentar, Pessoa, PessoaVinculo
 from app.partidos import sigla_partido
-from app.services import eleitos_futuros, tse
+from app.services import eleitos_futuros, perfil_unico, tse
 from app.services.pessoas import publicavel
 from ingestion.comum import chave_nome
 
@@ -291,17 +303,28 @@ def buscar(session: Session, nome: str) -> dict:
 
     eleito = Candidatura.situacao_turno.like(ELEITO)
     # Eleição mais recente com posse, por cargo: uma sondagem no índice por cargo, em vez de
-    # varrer a tabela inteira a cada busca.
+    # varrer a tabela inteira a cada busca. As assembleias com data de posse própria vão à parte:
+    # a posse em Roraima (1º/1) não pode tirar da busca os deputados dos outros estados.
+    ufs_a_parte = list(perfil_unico.POSSE_ESTADUAL_POR_UF)
+    grupos = [(cargo, None, []) for cargo in tse.CARGOS_COM_PERFIL if cargo != "DEPUTADO ESTADUAL"]
+    grupos.append(("DEPUTADO ESTADUAL", None, [Candidatura.uf.not_in(ufs_a_parte)]))
+    grupos += [("DEPUTADO ESTADUAL", uf, [Candidatura.uf == uf]) for uf in ufs_a_parte]
     ultima = union_all(
         *(
             select(
                 literal(cargo).label("cargo"),
+                literal(uf, String).label("uf"),
                 select(func.max(Candidatura.ano_eleicao))
-                .where(Candidatura.cargo == cargo, eleito, tse.mandato_em_curso())
+                .where(
+                    Candidatura.cargo == cargo,
+                    eleito,
+                    tse.mandato_em_curso(),
+                    *da_uf,
+                )
                 .scalar_subquery()
                 .label("ano"),
             )
-            for cargo in tse.CARGOS_COM_PERFIL
+            for cargo, uf, da_uf in grupos
         )
     ).subquery()
     candidaturas = session.scalars(
@@ -310,7 +333,18 @@ def buscar(session: Session, nome: str) -> dict:
             eleito,
             Candidatura.cargo.in_(tse.CARGOS_COM_PERFIL),
             exists().where(
-                ultima.c.cargo == Candidatura.cargo, ultima.c.ano == Candidatura.ano_eleicao
+                ultima.c.cargo == Candidatura.cargo,
+                ultima.c.ano == Candidatura.ano_eleicao,
+                or_(
+                    ultima.c.uf == Candidatura.uf,
+                    and_(
+                        ultima.c.uf.is_(None),
+                        or_(
+                            Candidatura.cargo != "DEPUTADO ESTADUAL",
+                            Candidatura.uf.not_in(ufs_a_parte),
+                        ),
+                    ),
+                ),
             ),
             _casa(Candidatura.nome_urna, palavras) | _casa(Candidatura.nome, palavras),
         )

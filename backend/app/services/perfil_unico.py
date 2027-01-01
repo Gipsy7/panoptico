@@ -8,7 +8,7 @@ eleitor, o CPF ou o parlamentar federal (campos internos, nunca expostos na API)
 
 from datetime import date
 
-from sqlalchemy import or_, select
+from sqlalchemy import and_, not_, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Candidatura, Foto, MandatoLocal
@@ -16,7 +16,25 @@ from app.models import Candidatura, Foto, MandatoLocal
 SEGUNDO_TURNO = "2º TURNO"
 
 
-CARGOS_POSSE_1_1 = {"PRESIDENTE", "VICE-PRESIDENTE", "GOVERNADOR", "VICE-GOVERNADOR"}
+# Dia e mês da posse, no ano seguinte ao da eleição. Quem não está aqui (Congresso e a maioria
+# das assembleias) toma posse em 1º/2.
+POSSE_PADRAO = (2, 1)
+POSSE_POR_CARGO = {
+    "PREFEITO": (1, 1),
+    "VICE-PREFEITO": (1, 1),
+    "VEREADOR": (1, 1),
+    # Emenda Constitucional 111/2021, a partir da eleição de 2026 (antes, 1º/1).
+    "PRESIDENTE": (1, 5),
+    "VICE-PRESIDENTE": (1, 5),
+    "GOVERNADOR": (1, 6),
+    "VICE-GOVERNADOR": (1, 6),
+    "DEPUTADO DISTRITAL": (1, 6),
+}
+ELEICAO_EC_111 = 2026
+# Assembleias com data própria. Roraima: o regimento marca 1º/1 (al.rr.leg.br, 4/10/2026); a
+# mudança para 5/1 só vale a partir da eleição de 2030. Rio Grande do Sul: Constituição estadual.
+POSSE_ESTADUAL_POR_UF = {"RR": (1, 1), "RS": (1, 31)}
+POSSE_RORAIMA_2030 = (1, 5)
 # Cargos da eleição geral: só entre eles a página do mandato anterior passa a apontar para o novo.
 CARGOS_GERAIS = (
     "PRESIDENTE",
@@ -33,13 +51,41 @@ def hoje() -> date:
     return date.today()
 
 
-def data_posse(cargo: str, ano: int) -> date:
-    """Presidente e governador tomam posse em 1º/1; Congresso e assembleias em 1º/2."""
-    return date(ano + 1, 1 if cargo in CARGOS_POSSE_1_1 else 2, 1)
+def data_posse(cargo: str, ano: int, uf: str | None = None) -> date:
+    """O dia da posse de quem foi eleito em `ano`. A UF só muda a data do deputado estadual."""
+    mes, dia = POSSE_POR_CARGO.get(cargo, POSSE_PADRAO)
+    if cargo == "DEPUTADO ESTADUAL" and uf in POSSE_ESTADUAL_POR_UF:
+        mes, dia = POSSE_ESTADUAL_POR_UF[uf]
+        if uf == "RR" and ano >= 2030:
+            mes, dia = POSSE_RORAIMA_2030
+    elif cargo in POSSE_POR_CARGO and ano < ELEICAO_EC_111:
+        mes, dia = 1, 1
+    return date(ano + 1, mes, dia)
 
 
 def tomou_posse(c: Candidatura) -> bool:
-    return data_posse(c.cargo, c.ano_eleicao) <= hoje()
+    return data_posse(c.cargo, c.ano_eleicao, c.uf) <= hoje()
+
+
+def posse_aconteceu():
+    """`tomou_posse` como condição SQL. Só a eleição do ano passado depende do cargo e da UF:
+    as anteriores já tiveram posse e a deste ano ainda não."""
+    dia = hoje()
+    ano = dia.year - 1
+    empossados = [cargo for cargo in POSSE_POR_CARGO if data_posse(cargo, ano) <= dia]
+    ufs = [uf for uf in POSSE_ESTADUAL_POR_UF if data_posse("DEPUTADO ESTADUAL", ano, uf) <= dia]
+    ja = [
+        Candidatura.cargo.in_(empossados),
+        and_(Candidatura.cargo == "DEPUTADO ESTADUAL", Candidatura.uf.in_(ufs)),
+    ]
+    if date(dia.year, *POSSE_PADRAO) <= dia:
+        ja.append(Candidatura.cargo.not_in(list(POSSE_POR_CARGO)))
+    return or_(Candidatura.ano_eleicao < ano, and_(Candidatura.ano_eleicao == ano, or_(*ja)))
+
+
+def posse_por_acontecer():
+    """O oposto de `posse_aconteceu`, como condição SQL."""
+    return not_(posse_aconteceu())
 
 
 def _vencedora(c: Candidatura) -> bool:

@@ -63,7 +63,7 @@ def comparar_parlamentares(
         raise HTTPException(404, "Os números ainda não foram calculados.")
     if ano is None:
         ano = anos[0]
-    elif ano not in anos:
+    elif ano not in anos and not ranking.tem_numeros(session, ano):
         raise HTTPException(404, f"Sem números para {ano}.")
     if novo:
         return comparar.comparar_n(session, pessoas, ano)

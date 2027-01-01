@@ -531,8 +531,11 @@ def _html(client: httpx.Client, url: str) -> str:
         client.headers["Accept"] = anterior
 
 
-def _legislatura_atual() -> int:
-    return PRIMEIRA_LEGISLATURA + (date.today().year - 2019) // 4
+def _legislatura_atual(hoje: date | None = None) -> int:
+    """A legislatura começa em 1º de fevereiro: em janeiro ainda vale a anterior."""
+    hoje = hoje or date.today()
+    ano = hoje.year if hoje >= date(hoje.year, 2, 1) else hoje.year - 1
+    return PRIMEIRA_LEGISLATURA + (ano - 2019) // 4
 
 
 def baixar_camara(client: httpx.Client) -> dict:

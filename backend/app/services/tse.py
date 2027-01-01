@@ -279,9 +279,9 @@ def eleicao_recente(
 
 
 def mandato_em_curso():
-    """Só eleições cuja posse já aconteceu (a posse é no ano seguinte ao da eleição): os
-    eleitos de uma eleição recente ainda não assumiram e não aparecem como no cargo."""
-    return Candidatura.ano_eleicao < date.today().year
+    """Só eleições cuja posse já aconteceu, na data de cada cargo: os eleitos de uma eleição
+    recente ainda não assumiram e não aparecem como no cargo."""
+    return perfil_unico.posse_aconteceu()
 
 
 def _lista(session: Session, *condicoes) -> tuple[int | None, list[dict]]:

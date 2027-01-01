@@ -436,6 +436,7 @@ def test_resposta_que_nao_e_pdf_fica_registrada_como_bloqueada(tmp_path):
 @respx.mock
 def test_baixar_camara_filtra_cpis_e_acha_o_relatorio(monkeypatch):
     monkeypatch.setattr(cpis, "PAUSA", 0)
+    monkeypatch.setattr(cpis, "_legislatura_atual", lambda: 57)
     dados = _json("cpi_camara.json")
     outro = {**dados["orgao"], "uri": ".../orgaos/1", "codTipoOrgao": 3}
     respx.get(cpis.URL_CD_ORGAOS).respond(json={"dados": [dados["orgao"], outro]})
@@ -529,3 +530,10 @@ def test_pdf_do_relatorio_baixado_e_lido(monkeypatch, tmp_path):
     with comum.criar_cliente() as client:
         r = cpi_indiciamentos.processar(client, {"url": "https://pdf.exemplo/fora"})
     assert r["status"].startswith("erro de rede") and r["sugestoes"] == []
+
+
+def test_legislatura_muda_em_1_de_fevereiro():
+    assert cpis._legislatura_atual(date(2026, 12, 31)) == 57
+    assert cpis._legislatura_atual(date(2027, 1, 1)) == 57
+    assert cpis._legislatura_atual(date(2027, 1, 31)) == 57
+    assert cpis._legislatura_atual(date(2027, 2, 1)) == 58

@@ -41,6 +41,7 @@ from app.models import (
     VotoLocal,
 )
 from app.partidos import sigla_partido
+from app.services import perfil_unico
 from ingestion import comum
 from ingestion.canais import catalogo
 from ingestion.identidade import casar_nome
@@ -494,14 +495,12 @@ def gravar(session: Session, ibge: str | None, camara: dict, uf: str | None = No
             Candidatura.cargo.in_(("DEPUTADO ESTADUAL", "DEPUTADO DISTRITAL")),
         ]
         anteriores = (MandatoLocal.casa == "assembleia") & (MandatoLocal.uf == uf)
-    # Só a eleição do mandato em curso: a mais recente cuja posse já aconteceu (a posse é no
-    # ano seguinte à eleição). Sem isso, os eleitos em 2026, que só assumem em 2027, e as
-    # eleições antigas guardadas como histórico (a mesma pessoa em várias eleições, o que
+    # Só a eleição do mandato em curso: a mais recente cuja posse já aconteceu (cada cargo tem
+    # a sua data, ver `perfil_unico.data_posse`). Sem isso, os eleitos que ainda não assumiram
+    # e as eleições antigas guardadas como histórico (a mesma pessoa em várias eleições, o que
     # tira a unicidade do nome) atrapalhariam a ligação.
     ultima = session.scalar(
-        select(func.max(Candidatura.ano_eleicao)).where(
-            *filtro, Candidatura.ano_eleicao < date.today().year
-        )
+        select(func.max(Candidatura.ano_eleicao)).where(*filtro, perfil_unico.posse_aconteceu())
     )
     filtro.append(Candidatura.ano_eleicao == ultima)
     eleitos = session.execute(
