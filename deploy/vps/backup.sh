@@ -15,7 +15,8 @@ mkdir -p "$DESTINO"
 nome="panoptico_$(date -u +%F_%H%M).dump"
 echo "[$(date -u +%FT%TZ)] backup: $nome"
 docker compose exec -T db pg_dump -U panoptico -d panoptico --format=custom \
-  --exclude-table-data=aviso_inscricao --exclude-table-data=aviso_alvo \n  --exclude-table-data=sugestao_contato >"$DESTINO/$nome.parcial"
+  --exclude-table-data=aviso_inscricao --exclude-table-data=aviso_alvo \
+  --exclude-table-data=sugestao_contato >"$DESTINO/$nome.parcial"
 mv "$DESTINO/$nome.parcial" "$DESTINO/$nome"
 echo "tamanho: $(du -h "$DESTINO/$nome" | cut -f1)"
 
