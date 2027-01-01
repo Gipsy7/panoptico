@@ -75,9 +75,8 @@ export default function PrivacidadePage() {
         preferência, e não é enviada a ninguém.
       </Secao>
 
-      <Secao id="avisos" titulo="Avisos no celular (quando disponíveis)">
-        Alguns ambientes do site podem oferecer avisos no celular. Eles só existem se você tocar em
-        &ldquo;Avisar sobre novidades&rdquo; e permitir as notificações no navegador; quem não ativa
+      <Secao id="avisos" titulo="Avisos no celular">
+        Os avisos só existem se você tocar em &ldquo;Receber avisos&rdquo; e permitir as notificações no navegador; quem não ativa
         não tem nada guardado. Se você ativar, guardamos (1) o endereço técnico que o seu navegador
         fornece para receber o aviso, com as duas chaves que o acompanham, e (2) a lista do que o
         aparelho acompanha (parlamentares, projetos federais e lugares, como uma cidade, um estado
@@ -89,8 +88,7 @@ export default function PrivacidadePage() {
         ao aparelho. Enviamos no máximo 1 aviso por dia (ou 1 por semana), com votos, andamento de
         projetos e registros oficiais e, dos lugares seguidos, obras, emendas pagas, leis, votações
         e dados novos publicados pelas fontes. Para cancelar, use o
-        botão do próprio perfil ou a página &ldquo;Avisos neste aparelho&rdquo; (que só existe onde
-        os avisos estão ligados): o cancelamento apaga na hora o endereço e a
+        botão do próprio perfil ou a página &ldquo;Avisos neste aparelho&rdquo;: o cancelamento apaga na hora o endereço e a
         lista, sem cópia. Uma inscrição que fica 180 dias sem receber nenhum aviso é apagada, e esses
         dados ficam fora das cópias de segurança (backups).
       </Secao>

@@ -37,6 +37,8 @@
 - [2026-12-31: críticas da avaliação do OBVC, bloco 1 (legibilidade e explicações)](#2026-12-31-críticas-da-avaliação-do-obvc-bloco-1-legibilidade-e-explicações)
 - [2026-12-31: auditoria de interface e pacotes atualizados](#2026-12-31-auditoria-de-interface-e-pacotes-atualizados)
 - [2027-01-01: home pelas perguntas e perfil em cinco perguntas](#2027-01-01-home-pelas-perguntas-e-perfil-em-cinco-perguntas)
+- [2027-01-01: virada do ano: posse na data de cada cargo e ano padrão com dados](#2027-01-01-virada-do-ano-posse-na-data-de-cada-cargo-e-ano-padrão-com-dados)
+- [2027-01-01: avisos no celular ligados na produção](#2027-01-01-avisos-no-celular-ligados-na-produção)
 - [2026-11-07: quanto custa o mandato (Frente 6)](#2026-11-07-quanto-custa-o-mandato-frente-6)
 - [2026-11-07: custo da câmara por morador e a média do estado (Frente 6)](#2026-11-07-custo-da-câmara-por-morador-e-a-média-do-estado-frente-6)
 - [2026-10-29: medidas provisórias e vetos do Presidente](#2026-10-29-medidas-provisórias-e-vetos-do-presidente)
@@ -2311,3 +2313,23 @@ Escolha do dono entre três protótipos de cada tela (itens 6 e 7 de `docs/AUDIT
 - A conferência do cadastro vira "Conferido em DD/MM/AAAA", que abre o texto completo (vale para todos os perfis).
 
 Ficam para depois, no mesmo padrão: vereador, deputado estadual e eleito.
+
+## 2027-01-01: virada do ano: posse na data de cada cargo e ano padrão com dados
+
+À meia-noite, regras que olhavam só o ano mudaram antes da hora: os eleitos de 2026 sumiram das listas de "eleitos sem posse" e passaram a contar como no cargo, e a lista de parlamentares e o comparador abriram em 2027, com tudo zerado. Corrigido na produção como correção urgente.
+
+- **Uma regra de posse só**, em `perfil_unico.data_posse(cargo, ano, uf)`, com a versão para o banco em `posse_aconteceu()`. Usada pela API e pela ingestão que liga o mandato ao eleito (SAPL, ALEP e fornecedores de câmaras). Datas a partir da eleição de 2026: presidente 5/1; governador e deputado distrital 6/1; Congresso e assembleias 1º/2; prefeito e vereador 1º/1. Exceções: assembleia do Rio Grande do Sul, 31/1, e de Roraima, 1º/1 (5/1 a partir da eleição de 2030).
+- **Fontes das datas:** Emenda Constitucional 111/2021; Assembleia de Roraima (al.rr.leg.br, 4/10/2026); Câmara Legislativa do DF (cl.df.gov.br). Para o Rio Grande do Sul (Constituição estadual, citada pelo Congresso em Foco) e as demais assembleias a conferência foi na imprensa, não em cada regimento.
+- **Ano padrão** da lista e do comparador: o último com votações **e** gastos. Em janeiro há gasto sem votação, e o ano novo ficaria quase vazio. Um link com `?ano=2027` continua abrindo.
+- **Busca:** deputado estadual é procurado por grupo de UF com a mesma data; sem isso, a posse em Roraima tiraria da busca os deputados dos outros estados.
+- **CPIs:** a legislatura muda em 1º/2, não em 1º/1.
+
+## 2027-01-01: avisos no celular ligados na produção
+
+O dono decidiu ligar na produção os avisos por Web Push ([2026-10-30](#2026-10-30-web-push-avisos-no-celular-sem-telefone-nem-e-mail)), até aqui só no release, onde um aparelho já recebeu aviso em 22/12/2026.
+
+- **Chaves próprias:** a produção tem o seu par VAPID (`chaves-avisos-producao.sh`, sem exibir a privada), separado do release. Trocar as chaves desliga quem já se inscreveu.
+- **Quem se inscreveu no release não migra:** cada ambiente tem suas inscrições e seu cursor. A diária manda um resumo por ambiente.
+- **A reserva continua sem avisos:** sem a chave pública no build, o botão não aparece.
+- **Mantido:** inscrição 180 dias sem receber nada é apagada, como diz a página de privacidade. Quem segue só um projeto parado pode ser atingido sem saber; fica como pendência.
+- **Pendente:** deixar o recurso mais fácil de achar (hoje o botão só existe dentro das páginas de parlamentar, projeto federal, cidade, estado e dinheiro federal).

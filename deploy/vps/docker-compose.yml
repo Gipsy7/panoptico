@@ -52,9 +52,12 @@ services:
     environment: &backend_env
       DATABASE_URL: postgresql+psycopg://panoptico:${POSTGRES_PASSWORD}@db:5432/panoptico
       CORS_ORIGINS: '["https://panoptico.social.br","https://www.panoptico.social.br"]'
-      # Avisos por Web Push: desligados na produção até o dono promover.
+      # Avisos por Web Push: ligados pelo chaves-avisos-producao.sh. Sem ":?": a falta da
+      # variável não pode derrubar o compose. O booleano precisa de "false", vazio não vale.
       AMBIENTE: producao
-      AVISOS_ATIVOS: "false"
+      AVISOS_ATIVOS: ${AVISOS_ATIVOS_PRODUCAO:-false}
+      VAPID_PRIVADA: ${VAPID_PRIVADA_PRODUCAO:-}
+      VAPID_CONTATO: mailto:contato@panoptico.social.br
       # Contagem anônima de acessos e painel privado (docs/DECISOES.md, 2026-10-31): desligados
       # por padrão. Só a produção grava; o release lê o mesmo banco mas nunca soma.
       METRICAS_ATIVAS: ${METRICAS_ATIVAS:-false}
@@ -88,7 +91,7 @@ services:
         NEXT_PUBLIC_API_URL: https://api.panoptico.social.br
         NEXT_PUBLIC_SITE_URL: https://panoptico.social.br
         NEXT_PUBLIC_CONTATO_EMAIL: contato@panoptico.social.br
-        NEXT_PUBLIC_VAPID_PUBLICA: ""
+        NEXT_PUBLIC_VAPID_PUBLICA: ${VAPID_PUBLICA_PRODUCAO:-}
     logging: *logging
     restart: unless-stopped
     environment:

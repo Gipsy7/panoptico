@@ -222,3 +222,9 @@ Ligar, na VPS:
 5. Log: `journalctl -u panoptico-alertas --since today`.
 
 Sem as variáveis, a verificação roda e só escreve no log o que teria enviado.
+
+## Avisos no celular (Web Push)
+
+- **Ligar na produção:** antes de promover, `bash deploy/vps/chaves-avisos-producao.sh` (gera as chaves no `.env`, sem exibir a privada); a atualização do `main` monta o site com a chave pública. Depois de publicado, `bash deploy/vps/chaves-avisos-producao.sh --semear`. Sem a semente, a diária recusa o envio.
+- **Conferir:** `docker compose exec -T api python -m app.avisos_diario --simular` mostra só contagens.
+- **Desligar:** `AVISOS_ATIVOS_PRODUCAO=false` no `.env` e `docker compose up -d --no-deps api`. Não troque as chaves: isso desliga quem já se inscreveu.
